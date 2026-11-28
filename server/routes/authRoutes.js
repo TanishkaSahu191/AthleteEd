@@ -1,10 +1,27 @@
 const express = require('express');
 const router = express.Router();
-const { login, getMe, getDemoUsers } = require('../controllers/authController');
-const { verifyToken } = require('../middleware/auth');
+const {
+  register,
+  login,
+  getMe,
+  forgotPassword,
+  getAllUsers,
+  updateUserRole,
+  updateUserApproval
+} = require('../controllers/authController');
+const { verifyToken, checkRole } = require('../middleware/auth');
 
+// Public authentication routes
+router.post('/register', register);
 router.post('/login', login);
+router.post('/forgot-password', forgotPassword);
+
+// Authenticated user session
 router.get('/me', verifyToken, getMe);
-router.get('/demo-users', getDemoUsers);
+
+// Admin-only User & Role & Approval Management (RBAC)
+router.get('/users', verifyToken, checkRole(['admin']), getAllUsers);
+router.patch('/users/:id/role', verifyToken, checkRole(['admin']), updateUserRole);
+router.patch('/users/:id/approval', verifyToken, checkRole(['admin']), updateUserApproval);
 
 module.exports = router;

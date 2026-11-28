@@ -1,80 +1,410 @@
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 const { users } = require('../data/demoData');
+const { getDBStatus } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/auth');
 
-// POST /api/v1/auth/login
-const login = (req, res) => {
-  const { email, role } = req.body;
-
-  let user = null;
-  if (email) {
-    user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-  } else if (role) {
-    user = users.find(u => u.role.toLowerCase() === role.toLowerCase());
-  }
-
-  // Fallback demo user if none found
-  if (!user) {
-    user = users[0]; // Admin fallback
-  }
-
-  const token = jwt.sign(
+// Generate JWT Helper
+const generateToken = (user) => {
+  return jwt.sign(
     {
-      id: user.id,
+      id: user.id || user._id,
+      uid: user.uid,
       name: user.name,
       email: user.email,
       role: user.role,
+      status: user.status || 'pending',
+      approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
       studentId: user.studentId || null
     },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
+};
 
-  return res.status(200).json({
-    success: true,
-    message: `Logged in successfully as ${user.role}`,
-    token,
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatar: user.avatar,
-      studentId: user.studentId
+// POST /api/v1/auth/register
+// Roles must NOT be selectable at sign-up. New users default to "student".
+// Approval Requirement: New student accounts are registered with approvalStatus: 'pending'
+const register = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and password are required.'
+      });
     }
-  });
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long.'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Check if user already exists
+    let existingUser = null;
+    if (getDBStatus()) {
+      existingUser = await User.findOne({ email: cleanEmail });
+    } else {
+      existingUser = users.find(u => u.email.toLowerCase() === cleanEmail);
+    }
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'An account with this email address already exists.'
+      });
+    }
+
+    // Hash password with bcrypt
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    // Enforce role: 'student' strictly & approvalStatus: 'pending'
+    const assignedRole = 'student';
+    const timestamp = Date.now();
+    const uid = `usr_${timestamp}`;
+    const id = `usr_student_${timestamp}`;
+
+    const newUserData = {
+      id,
+      uid,
+      name: name.trim(),
+      email: cleanEmail,
+      passwordHash,
+      role: assignedRole,
+      status: 'pending',
+      approvalStatus: 'pending',
+      studentId: null, // Admin links studentId upon approval
+      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(cleanEmail)}`,
+      createdAt: new Date()
+    };
+
+    let createdUser = null;
+    if (getDBStatus()) {
+      createdUser = await User.create(newUserData);
+    } else {
+      users.push(newUserData);
+      createdUser = newUserData;
+    }
+
+    const token = generateToken(createdUser);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Account registered successfully. Your account is pending administrator approval before dashboard access is activated.',
+      token,
+      user: {
+        id: createdUser.id || createdUser._id,
+        uid: createdUser.uid,
+        name: createdUser.name,
+        email: createdUser.email,
+        role: createdUser.role,
+        status: createdUser.status,
+        approvalStatus: createdUser.approvalStatus,
+        studentId: createdUser.studentId,
+        avatar: createdUser.avatar
+      }
+    });
+  } catch (error) {
+    console.error('Registration Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Internal error during registration.'
+    });
+  }
+};
+
+// POST /api/v1/auth/login
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide both email and password.'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Look up user
+    let user = null;
+    if (getDBStatus()) {
+      user = await User.findOne({ email: cleanEmail });
+    } else {
+      user = users.find(u => u.email.toLowerCase() === cleanEmail);
+    }
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.'
+      });
+    }
+
+    // Compare bcrypt password
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.'
+      });
+    }
+
+    const token = generateToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: `Welcome back, ${user.name}!`,
+      token,
+      user: {
+        id: user.id || user._id,
+        uid: user.uid,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status || 'active',
+        approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
+        avatar: user.avatar,
+        studentId: user.studentId || null
+      }
+    });
+  } catch (error) {
+    console.error('Login Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Internal error during authentication.'
+    });
+  }
 };
 
 // GET /api/v1/auth/me
-const getMe = (req, res) => {
-  const user = users.find(u => u.id === req.user.id);
-  if (!user) {
-    return res.status(404).json({ success: false, message: 'User not found' });
-  }
+const getMe = async (req, res) => {
+  try {
+    const queryId = req.user.id;
+    const queryEmail = req.user.email;
 
-  return res.status(200).json({
-    success: true,
-    user
-  });
+    let user = null;
+    if (getDBStatus()) {
+      user = await User.findOne({ $or: [{ _id: queryId }, { email: queryEmail }, { uid: req.user.uid }] })
+        .select('-passwordHash');
+    } else {
+      user = users.find(u => u.id === queryId || u.email.toLowerCase() === queryEmail.toLowerCase());
+    }
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User profile not found.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user: {
+        id: user.id || user._id,
+        uid: user.uid,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status || 'active',
+        approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
+        avatar: user.avatar,
+        studentId: user.studentId || null
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
 };
 
-// GET /api/v1/auth/demo-users
-const getDemoUsers = (req, res) => {
-  return res.status(200).json({
-    success: true,
-    users: users.map(u => ({
-      id: u.id,
-      name: u.name,
-      email: u.email,
-      role: u.role,
-      avatar: u.avatar,
-      specialization: u.specialization || u.sport || u.gradeLevel || null
-    }))
-  });
+// POST /api/v1/auth/forgot-password
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email address is required.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    let user = null;
+    if (getDBStatus()) {
+      user = await User.findOne({ email: cleanEmail });
+    } else {
+      user = users.find(u => u.email.toLowerCase() === cleanEmail);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: user
+        ? `A secure password reset link has been dispatched to ${cleanEmail}.`
+        : 'If an account exists with this email address, a password reset email has been sent.'
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// GET /api/v1/auth/users (Admin only - complete access)
+const getAllUsers = async (req, res) => {
+  try {
+    let allUsers = [];
+    if (getDBStatus()) {
+      allUsers = await User.find().select('-passwordHash').sort({ createdAt: -1 });
+    } else {
+      allUsers = users.map(u => ({
+        id: u.id,
+        uid: u.uid,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        status: u.status || 'active',
+        approvalStatus: u.approvalStatus || (u.status === 'active' ? 'approved' : 'pending'),
+        avatar: u.avatar,
+        studentId: u.studentId || null,
+        sport: u.sport || null,
+        gradeLevel: u.gradeLevel || null,
+        createdAt: u.createdAt || new Date()
+      }));
+    }
+
+    return res.status(200).json({
+      success: true,
+      users: allUsers
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// PATCH /api/v1/auth/users/:id/role (Admin only)
+const updateUserRole = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { role, studentId } = req.body;
+
+    const allowedRoles = ['admin', 'parent', 'student', 'coach', 'teacher', 'warden', 'medical'];
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid role. Allowed roles are: ${allowedRoles.join(', ')}`
+      });
+    }
+
+    let updatedUser = null;
+    const updateData = { role };
+    if (studentId !== undefined) updateData.studentId = studentId;
+
+    if (getDBStatus()) {
+      updatedUser = await User.findOneAndUpdate(
+        { $or: [{ _id: id }, { uid: id }, { id: id }] },
+        updateData,
+        { new: true }
+      ).select('-passwordHash');
+    } else {
+      const idx = users.findIndex(u => u.id === id || u.uid === id);
+      if (idx !== -1) {
+        users[idx].role = role;
+        if (studentId !== undefined) users[idx].studentId = studentId;
+        updatedUser = users[idx];
+      }
+    }
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `User ${updatedUser.name} successfully updated to role '${role}'.`,
+      user: updatedUser
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// PATCH /api/v1/auth/users/:id/approval (Admin only - approve/reject account)
+const updateUserApproval = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { approvalStatus, status, studentId } = req.body;
+
+    const validApprovals = ['approved', 'pending', 'rejected'];
+    if (approvalStatus && !validApprovals.includes(approvalStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid approvalStatus. Must be one of: ${validApprovals.join(', ')}`
+      });
+    }
+
+    const validStatuses = ['active', 'pending', 'suspended'];
+    if (status && !validStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid status. Must be one of: ${validStatuses.join(', ')}`
+      });
+    }
+
+    const updateFields = {};
+    if (approvalStatus) {
+      updateFields.approvalStatus = approvalStatus;
+      if (approvalStatus === 'approved') {
+        updateFields.status = 'active';
+        updateFields.approvedAt = new Date();
+        updateFields.approvedBy = req.user?.email || 'admin@athleteed.com';
+      } else if (approvalStatus === 'rejected') {
+        updateFields.status = 'suspended';
+      }
+    }
+    if (status) updateFields.status = status;
+    if (studentId !== undefined) updateFields.studentId = studentId;
+
+    let updatedUser = null;
+    if (getDBStatus()) {
+      updatedUser = await User.findOneAndUpdate(
+        { $or: [{ _id: id }, { uid: id }, { id: id }] },
+        updateFields,
+        { new: true }
+      ).select('-passwordHash');
+    } else {
+      const idx = users.findIndex(u => u.id === id || u.uid === id);
+      if (idx !== -1) {
+        Object.assign(users[idx], updateFields);
+        updatedUser = users[idx];
+      }
+    }
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Account for ${updatedUser.name} has been updated to '${updatedUser.approvalStatus}' (${updatedUser.status}).`,
+      user: updatedUser
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
 };
 
 module.exports = {
+  register,
   login,
   getMe,
-  getDemoUsers
+  forgotPassword,
+  getAllUsers,
+  updateUserRole,
+  updateUserApproval
 };

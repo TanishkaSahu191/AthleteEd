@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import RoleSwitcher from '../../components/RoleSwitcher';
+import ProtectedRoute from '../../components/ProtectedRoute';
+import { useAuth } from '../../context/AuthContext';
 import TimetableCalendar from '../../components/TimetableCalendar';
 import AdmissionsKanban from '../../components/AdmissionsKanban';
 import SportsTelemetry from '../../components/SportsTelemetry';
 import DigitalGatePassModal from '../../components/DigitalGatePassModal';
 import CourtHeatmap from '../../components/CourtHeatmap';
 import BoardingNutrition from '../../components/BoardingNutrition';
+import AdminConsole from '../../components/AdminConsole';
 import {
   getApplications,
   getTimetable,
@@ -37,11 +39,13 @@ import {
   Dumbbell,
   Send,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  LogOut
 } from 'lucide-react';
 
 export default function PortalPage() {
-  const [activeRole, setActiveRole] = useState('admin');
+  const { user, logout } = useAuth();
+  const activeRole = user?.role || 'student';
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -244,98 +248,52 @@ export default function PortalPage() {
   const isMedicalAlertActive = athleteHealth.clearanceStatus !== 'Cleared - Full Training';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 text-slate-900">
-      {/* Role Simulator Switcher Bar */}
-      <RoleSwitcher
-        activeRole={activeRole}
-        onSelectRole={setActiveRole}
-        hasMedicalAlert={isMedicalAlertActive}
-      />
-
-      {/* Role View Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs uppercase font-black tracking-wider px-2.5 py-1 rounded bg-blue-100 text-blue-950 border border-blue-200">
-              {activeRole.toUpperCase()} DASHBOARD
-            </span>
-            <span className="text-xs text-slate-500 font-semibold">· AthleteEd Operations Suite</span>
+    <ProtectedRoute allowedRoles={['admin', 'coach', 'parent', 'student', 'teacher', 'medical', 'warden']}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 text-slate-900">
+        {/* Role View Header with Live User Session */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs uppercase font-black tracking-wider px-2.5 py-1 rounded bg-blue-100 text-blue-950 border border-blue-200">
+                {activeRole.toUpperCase()} DASHBOARD
+              </span>
+              <span className="text-xs text-slate-500 font-semibold">· AthleteEd Operations Suite</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-blue-950 mt-1">
+              {activeRole === 'admin' && 'Academy Administration & Admissions Pipeline'}
+              {activeRole === 'medical' && 'Sports Medicine Clinic & Physio Command'}
+              {activeRole === 'coach' && 'Head Coach Coaching Console: Tennis Academy'}
+              {activeRole === 'parent' && `Parent 360° Portal: ${user?.name || 'Sarah Jenkins'} (Child: ${parentData?.student?.name || 'Leo Jenkins'})`}
+              {activeRole === 'student' && `Student-Athlete Unified Hub: ${user?.name || 'Leo Jenkins'} (Dossier: ${user?.uid || 'AE-2026-088'})`}
+              {activeRole === 'teacher' && 'Academic Faculty & Curriculum Portal'}
+            </h1>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-blue-950 mt-1">
-            {activeRole === 'admin' && 'Academy Administration & Admissions Pipeline'}
-            {activeRole === 'medical' && 'Sports Medicine Clinic & Physio Command (Dr. Maya Lin, PT)'}
-            {activeRole === 'coach' && 'Head Coach Coaching Console: Tennis Academy (Coach David Miller)'}
-            {activeRole === 'parent' && 'Parent 360° Portal: Sarah Jenkins (Child: Leo Jenkins)'}
-            {activeRole === 'student' && 'Student-Athlete Unified Hub: Leo Jenkins (Grade 10)'}
-            {activeRole === 'teacher' && 'Academic Faculty & Curriculum Portal: Dr. Elena Rostova'}
-          </h1>
-        </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs">
-          <div className="w-2.5 h-2.5 rounded-full bg-blue-700 animate-ping" />
-          <span className="text-blue-950 font-bold font-mono">Platform Live · 2026 Season</span>
+          <div className="flex items-center gap-3 self-start sm:self-auto">
+            <div className="text-right hidden sm:block">
+              <div className="text-xs font-bold text-blue-950">{user?.name}</div>
+              <div className="text-[10px] text-slate-500 font-mono">{user?.email}</div>
+            </div>
+            <button
+              onClick={logout}
+              title={`Sign out from ${user?.email}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-700 transition-colors shadow-xs"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Log Out</span>
+            </button>
+          </div>
         </div>
-      </div>
 
       {/* ========================================================
-          ROLE 1: ADMIN DASHBOARD
+          ROLE 1: ENTERPRISE ADMIN CONSOLE
           ======================================================== */}
       {activeRole === 'admin' && (
-        <div className="space-y-8">
-          {/* Key KPI Metrics Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs mb-2 font-bold">
-                <span>Enrolled Athletes</span>
-                <Users className="w-4 h-4 text-blue-800" />
-              </div>
-              <div className="text-3xl font-black text-blue-950">{adminMetrics?.totalStudents || 184}</div>
-              <div className="text-[11px] text-blue-700 mt-1 flex items-center gap-1 font-bold">
-                <TrendingUp className="w-3 h-3" />
-                <span>+12% vs last semester</span>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs mb-2 font-bold">
-                <span>Admissions Pipeline</span>
-                <FileCheck className="w-4 h-4 text-indigo-700" />
-              </div>
-              <div className="text-3xl font-black text-blue-950">{applications.length || 28}</div>
-              <div className="text-[11px] text-slate-500 mt-1 font-medium">
-                {applications.filter(a => a.status === 'Trial Scheduled').length} Trials Scheduled
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs mb-2 font-bold">
-                <span>Tuition Collected</span>
-                <CreditCard className="w-4 h-4 text-amber-600" />
-              </div>
-              <div className="text-3xl font-black text-blue-950">
-                ${(adminMetrics?.totalFeesCollected || 218500).toLocaleString()}
-              </div>
-              <div className="text-[11px] text-blue-800 mt-1 font-bold">
-                {adminMetrics?.collectionRate || 89}% Collection Rate
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between text-slate-500 text-xs mb-2 font-bold">
-                <span>Combined Attendance</span>
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              </div>
-              <div className="text-3xl font-black text-blue-950">{adminMetrics?.averageAttendance || 96.8}%</div>
-              <div className="text-[11px] text-emerald-700 mt-1 font-bold">Exceeds 95% Target</div>
-            </div>
-          </div>
-
-          {/* Admissions Kanban Pipeline */}
-          <AdmissionsKanban initialApplications={applications} />
-
-          {/* Unified Timetable with Conflict Simulation Engine */}
-          <TimetableCalendar entries={timetableData.entries} conflictsDetected={timetableData.conflictsDetected} />
-        </div>
+        <AdminConsole
+          adminMetrics={adminMetrics}
+          applications={applications}
+          timetableData={timetableData}
+        />
       )}
 
       {/* ========================================================
@@ -1018,13 +976,13 @@ export default function PortalPage() {
           </div>
 
           {/* Student Biometrics & Telemetry Feed */}
-          <SportsTelemetry studentName="Leo Jenkins" sport="Tennis Elite U-16 Squad" />
+          <SportsTelemetry studentName={user?.name || 'Leo Jenkins'} sport={user?.sport || 'Tennis Elite U-16 Squad'} />
 
           {/* Biomechanical Court Heatmap */}
-          <CourtHeatmap athleteName="Leo Jenkins" sport="Tennis" />
+          <CourtHeatmap athleteName={user?.name || 'Leo Jenkins'} sport={user?.sport || 'Tennis'} />
 
           {/* Daily Chef Boarding Nutrition Plan */}
-          <BoardingNutrition studentName="Leo Jenkins" />
+          <BoardingNutrition studentName={user?.name || 'Leo Jenkins'} />
 
           <TimetableCalendar entries={timetableData.entries} conflictsDetected={false} />
         </div>
@@ -1074,5 +1032,6 @@ export default function PortalPage() {
         passData={selectedPassData}
       />
     </div>
+  </ProtectedRoute>
   );
 }

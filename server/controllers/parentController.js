@@ -1,9 +1,23 @@
 const { students, fees, leaveRequests } = require('../data/demoData');
 
 // GET /api/v1/parent/child-overview
+// Scoped to parent's own child or student's own dossier
 const getChildOverview = (req, res) => {
-  // Demo default: Leo Jenkins
-  const student = students[0];
+  // If user is logged in, use their assigned studentId
+  let targetStudentId = req.query.studentId;
+
+  if (req.user) {
+    if (req.user.role === 'parent' || req.user.role === 'student') {
+      targetStudentId = req.user.studentId || 'stu_101';
+    }
+  }
+
+  // Fallback to demo primary student if not specified
+  if (!targetStudentId) {
+    targetStudentId = 'stu_101';
+  }
+
+  const student = students.find(s => s.id === targetStudentId || s.admissionNo === targetStudentId) || students[0];
 
   const studentFees = fees.filter(f => f.studentId === student.id);
   const studentLeave = leaveRequests.filter(l => l.studentId === student.id);
@@ -61,7 +75,7 @@ const payFee = (req, res) => {
 
   return res.status(200).json({
     success: true,
-    message: 'Payment processed successfully! Receipt generated in real time.',
+    message: 'Payment processed successfully! Official digital receipt generated.',
     invoice
   });
 };

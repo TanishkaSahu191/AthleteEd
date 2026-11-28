@@ -1,0 +1,145 @@
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { loginUser, registerUser, getAuthMe } from '../lib/api';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  // Load and verify session on initial mount / page refresh
+  useEffect(() => {
+    let isMounted = true;
+
+    async function initializeSession() {
+      if (typeof window === 'undefined') return;
+
+      const savedToken = localStorage.getItem('athleteed_token');
+      const savedUser = localStorage.getItem('athleteed_user');
+
+      if (!savedToken) {
+        if (isMounted) setLoading(false);
+        return;
+      }
+
+      // Populate fast optimistic user state from localStorage
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch (e) {
+          // ignore corrupted local json
+        }
+      }
+      setToken(savedToken);
+
+      // Verify and re-hydrate user profile from backend
+      try {
+        const response = await getAuthMe(savedToken);
+        if (isMounted && response?.success && response.user) {
+          setUser(response.user);
+          localStorage.setItem('athleteed_user', JSON.stringify(response.user));
+        }
+      } catch (err) {
+        console.warn('Stored session verification failed:', err.message);
+        // If token is invalid or expired, clear corrupted credentials
+        if (isMounted) {
+          localStorage.removeItem('athleteed_token');
+          localStorage.removeItem('athleteed_user');
+          setUser(null);
+          setToken(null);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    initializeSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Login handler
+  const login = async (email, password) => {
+    const data = await loginUser(email, password);
+    if (data?.token && data?.user) {
+      localStorage.setItem('athleteed_token', data.token);
+      localStorage.setItem('athleteed_user', JSON.stringify(data.user));
+      setToken(data.token);
+      setUser(data.user);
+      return data;
+    }
+    throw new Error(data?.message || 'Authentication failed');
+  };
+
+  // Sign up handler (always enforces student default on backend)
+  const signup = async (name, email, password) => {
+    const data = await registerUser({ name, email, password });
+    if (data?.token && data?.user) {
+      localStorage.setItem('athleteed_token', data.token);
+      localStorage.setItem('athleteed_user', JSON.stringify(data.user));
+      setToken(data.token);
+      setUser(data.user);
+      return data;
+    }
+    throw new Error(data?.message || 'Registration failed');
+  };
+
+  // Logout handler
+  const logout = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('athleteed_token');
+      localStorage.removeItem('athleteed_user');
+    }
+    setUser(null);
+    setToken(null);
+    router.push('/login');
+  }, [router]);
+
+  // Refresh profile
+  const refreshUser = async () => {
+    if (!token) return;
+    try {
+      const response = await getAuthMe(token);
+      if (response?.user) {
+        setUser(response.user);
+        localStorage.setItem('athleteed_user', JSON.stringify(response.user));
+      }
+    } catch (e) {
+      console.warn('Failed to refresh user profile');
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        isAuthenticated: !!user,
+        login,
+        signup,
+        logout,
+        refreshUser
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}

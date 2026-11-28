@@ -5,12 +5,22 @@ async function fetchAPI(endpoint, options = {}) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 3500);
 
+  // Auto-inject JWT Bearer Token if present in client localStorage
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {})
+  };
+
+  if (typeof window !== 'undefined' && !headers['Authorization']) {
+    const savedToken = localStorage.getItem('athleteed_token');
+    if (savedToken) {
+      headers['Authorization'] = `Bearer ${savedToken}`;
+    }
+  }
+
   try {
     const res = await fetch(`${API_BASE}${endpoint}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-      },
+      headers,
       signal: controller.signal,
       ...options
     });
@@ -433,3 +443,92 @@ export async function getAdminMetrics() {
     ]
   };
 }
+
+// Authentication & RBAC APIs
+export async function loginUser(email, password) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || 'Login failed. Please check your credentials.');
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function registerUser({ name, email, password }) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || 'Registration failed.');
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function getAuthMe(token) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/me`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || 'Session expired.');
+    }
+    return data;
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function forgotPasswordApi(email) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    return await res.json();
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function getAllUsersApi() {
+  const result = await fetchAPI('/auth/users');
+  return result?.users || [];
+}
+
+export async function updateUserRoleApi(userId, newRole) {
+  const result = await fetchAPI(`/auth/users/${userId}/role`, {
+    method: 'PATCH',
+    body: JSON.stringify({ role: newRole })
+  });
+  return result;
+}
+
+export async function updateUserApprovalApi(userId, approvalStatus, status, studentId) {
+  const result = await fetchAPI(`/auth/users/${userId}/approval`, {
+    method: 'PATCH',
+    body: JSON.stringify({ approvalStatus, status, studentId })
+  });
+  return result;
+}
+
+
