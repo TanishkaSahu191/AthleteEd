@@ -32,8 +32,8 @@ export default function HomePage() {
   const sports = [
     {
       title: 'Tennis Academy',
-      level: 'ITF / UTR / ATP Pathway',
-      desc: '12 clay & hard courts, PlaySight video biomechanics, and former ATP/WTA coaching staff.',
+      level: 'ITF Junior / UTR / ATP Pathway',
+      desc: '12 championship clay and hard courts, PlaySight smart-court biomechanics, and former ATP/WTA touring coaches.',
       icon: Activity,
       badge: 'Championship Track',
       stats: '48 Resident Athletes · 14 National Titles',
@@ -41,8 +41,8 @@ export default function HomePage() {
     },
     {
       title: 'Elite Football (Soccer)',
-      level: 'UEFA Licensed Curriculum',
-      desc: 'FIFA Quality Pro turf, positional intelligence, match play against international youth academies.',
+      level: 'UEFA Pro Licensed Methodology',
+      desc: 'FIFA Quality Pro turf, Catapult GPS telemetry, positional game intelligence, and international academy showcases.',
       icon: ShieldCheck,
       badge: 'Pro Scout Network',
       stats: '52 Resident Athletes · 6 Pro Signings',
@@ -50,38 +50,38 @@ export default function HomePage() {
     },
     {
       title: 'Basketball Prep',
-      level: 'FIBA / NCAA Prep',
-      desc: 'High-speed parquet courts, strength conditioning, tactical analytics, and shooting labs.',
+      level: 'FIBA & NCAA Division I Prep',
+      desc: 'High-velocity regulation hardwood, Dr. Dish arc shot labs, vertical jump plyometrics, and national showcase schedule.',
       icon: Zap,
-      badge: 'NCAA Division I Prep',
-      stats: '36 Athletes · 100% College Placed',
+      badge: 'NCAA Division I Track',
+      stats: '36 Resident Athletes · 100% College Placed',
       image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&auto=format&fit=crop&q=80'
     },
     {
       title: 'Olympic Swimming',
-      level: '50m Olympic Complex',
-      desc: 'Biomechanical underwater stroke capture, physiological lactate profiling, and mental prep.',
+      level: '50m Olympic Aquatic Center',
+      desc: 'Underwater stroke velocity cameras, physiological blood-lactate profiling, and hydrodynamic optimization.',
       icon: Compass,
       badge: 'National Qualifying',
-      stats: '28 Athletes · 3 Olympic Trials',
+      stats: '28 Resident Athletes · 3 Olympic Trials',
       image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&auto=format&fit=crop&q=80'
     },
     {
       title: 'Track & Field Athletics',
       level: 'IAAF Certified Mondotrack',
-      desc: 'Sprint mechanics, middle distance endurance, and injury-preventative loading protocols.',
+      desc: 'Force-velocity sprint profiling, reactive agility gates, hurdle kinematics, and individualized training load management.',
       icon: TrendingUp,
       badge: 'Peak Velocity',
-      stats: '24 Athletes · 8 State Records',
+      stats: '24 Resident Athletes · 8 State Records',
       image: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800&auto=format&fit=crop&q=80'
     },
     {
       title: 'Golf Performance',
-      level: 'TrackMan & PGA Coaches',
-      desc: '18-hole championship access, swing speed optimization, and course strategy training.',
+      level: 'TrackMan 4 Radar & PGA Faculty',
+      desc: '18-hole championship access, high-speed 3D kinematic swing analysis, and mental course management for tournament tours.',
       icon: Target,
-      badge: 'Junior Tour',
-      stats: '16 Athletes · AJGA Exemptions',
+      badge: 'Junior Tour Track',
+      stats: '16 Resident Athletes · AJGA Exemptions',
       image: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=800&auto=format&fit=crop&q=80'
     }
   ];
@@ -90,17 +90,17 @@ export default function HomePage() {
     {
       time: '06:30 – 08:00 AM',
       phase: 'Phase 01',
-      title: 'Morning Athletic Conditioning & Speed Work',
-      detail: 'High-performance gym, reactive agility drills, and individualized aerobic VO2 max training before class.',
-      category: 'Sports Training',
+      title: 'Athletic Conditioning & Foundation Movement (FMS)',
+      detail: 'Neuromuscular activation, linear speed mechanics, core stabilization, and aerobic conditioning in our high-performance facility.',
+      category: 'Sports Performance',
       icon: Dumbbell,
       badgeColor: 'bg-blue-100 text-blue-900 border-blue-200'
     },
     {
       time: '09:15 – 12:30 PM',
       phase: 'Phase 02',
-      title: 'Accredited STEM & Advanced Academic Classes',
-      detail: 'AP Physics (biomechanics in motion), Calculus, and World History in small cohorts tailored for athletes.',
+      title: 'Accredited STEM & College-Prep Academic Core',
+      detail: 'Small-cohort coursework in AP Physics, Advanced Calculus, and Humanities. Synchronized curriculum accommodating national competition schedules.',
       category: 'Academics',
       icon: BookOpen,
       badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-200'
@@ -108,8 +108,8 @@ export default function HomePage() {
     {
       time: '12:30 – 02:00 PM',
       phase: 'Phase 03',
-      title: 'Chef-Curated Sports Nutrition & Hyperbaric Recovery',
-      detail: 'Macro-balanced hot lunches, cold plunge hydrotherapy, and mental visualization resetting.',
+      title: 'Targeted Sports Nutrition & Hydrotherapy Recovery',
+      detail: 'Performance nutrition engineered by sports dietitians, contrast cold-plunge hydrotherapy, and structured midday cognitive downtime.',
       category: 'Wellness & Boarding',
       icon: HeartPulse,
       badgeColor: 'bg-amber-100 text-amber-900 border-amber-200'
@@ -118,7 +118,7 @@ export default function HomePage() {
       time: '03:30 – 06:30 PM',
       phase: 'Phase 04',
       title: 'Sport-Specific Tactical Mastery & Match Play',
-      detail: 'Center court match simulations, video feedback reviews with head coaches, and live scoring pressure drills.',
+      detail: 'High-intensity tactical drilling, PlaySight biomechanical video feedback, and competitive pressure sets under certified head coaches.',
       category: 'Sports Training',
       icon: Trophy,
       badgeColor: 'bg-blue-100 text-blue-900 border-blue-200'
@@ -126,8 +126,8 @@ export default function HomePage() {
     {
       time: '08:00 – 09:30 PM',
       phase: 'Phase 05',
-      title: 'Supervised Evening Study Hall & Peer Tutoring',
-      detail: 'Dedicated faculty tutoring, homework grading, and college recruiting portfolio updates in Olympus Hall.',
+      title: 'Supervised Faculty Study Hall & Recovery Protocols',
+      detail: 'Quiet academic prep with faculty tutoring, assignment completion, college recruitment portfolio updates, and sleep hygiene routines.',
       category: 'Academic Support',
       icon: GraduationCap,
       badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-200'
@@ -148,17 +148,17 @@ export default function HomePage() {
             {/* Pill */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-blue-200 text-blue-900 text-xs font-bold tracking-wide shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-blue-700" />
-              <span>Admissions Open · 2026-2027 Academic Year</span>
+              <span>Accredited Academic Boarding · Admissions Open 2026-2027</span>
             </div>
 
             {/* Main Heading in Deep Navy Blue */}
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-blue-950 tracking-tight leading-[1.08] drop-shadow-xs">
-              Where Future <span className="bg-gradient-to-r from-blue-900 via-blue-700 to-indigo-700 bg-clip-text text-transparent">Champions</span> Excel in Sport & Academics
+              Dual Excellence: <span className="bg-gradient-to-r from-blue-900 via-blue-700 to-indigo-700 bg-clip-text text-transparent">Elite Athletic Coaching</span> & Accredited Academics
             </h1>
 
             {/* Subheading */}
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-medium max-w-2xl mx-auto">
-              A hybrid residential institution where students receive world-class coaching alongside accredited, flexible academics. Explore our live scroll-driven operations ecosystem.
+              A premier residential boarding academy delivering structured Long-Term Athletic Development (LTAD), sports biomechanics, and college-preparatory academics on a synchronized, conflict-free timetable.
             </p>
 
             {/* CTA Buttons */}
@@ -167,7 +167,7 @@ export default function HomePage() {
                 href="/admissions"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-bold bg-blue-900 hover:bg-blue-950 text-white transition-all shadow-xl shadow-blue-950/20 text-sm hover:scale-105 active:scale-95 duration-200"
               >
-                <span>Apply for Admission</span>
+                <span>Apply for 2026 Admissions</span>
                 <ArrowRight className="w-4 h-4 text-blue-200" />
               </Link>
 
@@ -176,7 +176,7 @@ export default function HomePage() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-bold bg-white/90 hover:bg-white text-blue-950 border border-slate-300 transition-all text-sm shadow-sm hover:border-blue-500/50 backdrop-blur-sm"
               >
                 <Zap className="w-4 h-4 text-blue-700" />
-                <span>Launch Interactive MVP Portal</span>
+                <span>Launch Operations Portal</span>
               </Link>
             </div>
 
@@ -186,7 +186,7 @@ export default function HomePage() {
                 <div className="text-3xl font-black text-blue-950 group-hover:text-white transition-colors duration-300">
                   <AnimatedCounter end={98} suffix="%" />
                 </div>
-                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">Collegiate Placement</div>
+                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">NCAA & College Placed</div>
               </div>
               <div className="p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80 hover:-translate-y-1 transition-all duration-300 group">
                 <div className="text-3xl font-black text-blue-700 group-hover:text-blue-400 transition-colors duration-300">
@@ -198,7 +198,7 @@ export default function HomePage() {
                 <div className="text-3xl font-black text-blue-950 group-hover:text-white transition-colors duration-300">
                   <AnimatedCounter end={3.85} decimals={2} />
                 </div>
-                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">Average Student GPA</div>
+                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">Average Academic GPA</div>
               </div>
               <div className="p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80 hover:-translate-y-1 transition-all duration-300 group">
                 <div className="text-3xl font-black text-blue-700 group-hover:text-emerald-400 transition-colors duration-300">
@@ -224,10 +224,10 @@ export default function HomePage() {
             Harmonized Daily Rhythm
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-blue-950 mt-2">
-            A Day in the Life of a Student-Athlete
+            A Structured Day in the Life of a Student-Athlete
           </h2>
           <p className="text-sm text-slate-600 mt-2 font-medium">
-            See how high-intensity training, rigorous academics, and restorative recovery coexist seamlessly.
+            Sports science, periodized conditioning loads, and academic milestones balanced in one daily schedule.
           </p>
         </div>
 
@@ -411,13 +411,13 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="scroll-slide-in-left space-y-6">
               <span className="text-xs font-black uppercase tracking-widest text-blue-800">
-                24/7 Residential Care & Safety
+                24/7 Residential Safeguarding & Care
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-blue-950 leading-tight">
-                Olympus Residence Hall: A Home Away From Home
+                Olympus Residence Hall: Safety, Structure & Balance
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                Parents enjoy total peace of mind. Our boarding ecosystem tracks biometric daily attendance, curfew check-ins, dietary allergy tracking, and automated outing sign-offs directly inside the Parent Portal.
+                Built specifically for young athletes living away from home. Our residential ecosystem combines round-the-clock pastoral care, biometric attendance verification, dietitian-curated nutrition, and instant parent visibility via the Parent Portal.
               </p>
 
               {/* Reference Campus Image Thumbnail Card */}
@@ -440,15 +440,15 @@ export default function HomePage() {
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm text-slate-700 font-medium">Biometric & digital hostel roll calls with real-time push alerts to parents.</span>
+                  <span className="text-xs sm:text-sm text-slate-700 font-medium">Biometric evening roll-call check-ins with instant push notifications to parents.</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm text-slate-700 font-medium">Digital Leave & Outing Request workflow with 1-click parent approval.</span>
+                  <span className="text-xs sm:text-sm text-slate-700 font-medium">Digital Tournament Gate Pass & Outing workflow with cryptographic parent authorization.</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm text-slate-700 font-medium">Dedicated sports medicine clinic & physiotherapists on duty 24 hours.</span>
+                  <span className="text-xs sm:text-sm text-slate-700 font-medium">On-site sports medicine clinic and licensed physiotherapists on duty 24 hours.</span>
                 </div>
               </div>
 
@@ -457,7 +457,7 @@ export default function HomePage() {
                   href="/portal"
                   className="inline-flex items-center gap-2 text-xs font-bold text-blue-800 hover:text-blue-950 underline"
                 >
-                  <span>Test Parent Leave Approval in Live Portal</span>
+                  <span>Test Parent Authorization Workflow in Portal</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -470,26 +470,26 @@ export default function HomePage() {
                   Parent Portal Live Feed
                 </span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-950 border border-blue-200">
-                  Leo Jenkins · Active
+                  Leo Jenkins · Grade 10 Resident
                 </span>
               </div>
 
               <div className="space-y-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-slate-900">Daily Hostel Roll-Call</div>
+                    <div className="font-bold text-slate-900">Hostel Roll-Call Verification</div>
                     <div className="text-[11px] text-slate-500">Olympus Hall 204-B · 08:30 PM Check-in</div>
                   </div>
                   <span className="text-blue-900 font-bold bg-blue-100 px-2.5 py-1 rounded text-[10px] border border-blue-200 flex items-center gap-1">
                     <CheckCircle className="w-3 h-3 text-blue-700" />
-                    <span>Present</span>
+                    <span>Verified Present</span>
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-slate-900">Tournament Outing Gate Pass</div>
-                    <div className="text-[11px] text-slate-500">ITF Orlando Invitational · Nov 27-29</div>
+                    <div className="font-bold text-slate-900">Tournament Travel Gate Pass</div>
+                    <div className="text-[11px] text-slate-500">USTA National Campus, Orlando · Nov 27–29</div>
                   </div>
                   <span className="text-amber-900 font-bold bg-amber-100 px-2.5 py-1 rounded text-[10px] border border-amber-200">
                     Signed by Parent
@@ -498,8 +498,8 @@ export default function HomePage() {
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-slate-900">Physio Fitness Clearance</div>
-                    <div className="text-[11px] text-slate-500">Ankle rehab complete · Full load authorized</div>
+                    <div className="font-bold text-slate-900">Sports Medicine Clearance</div>
+                    <div className="text-[11px] text-slate-500">Dr. Maya Lin, PT · Full training load authorized</div>
                   </div>
                   <span className="text-emerald-900 font-bold bg-emerald-100 px-2.5 py-1 rounded text-[10px] border border-emerald-200 flex items-center gap-1">
                     <CheckCircle className="w-3 h-3 text-emerald-700" />
@@ -516,10 +516,10 @@ export default function HomePage() {
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="scroll-card-reveal bg-gradient-to-r from-blue-950 via-blue-900 to-blue-950 border border-blue-900 rounded-3xl p-8 sm:p-14 shadow-2xl space-y-6 text-white">
           <h2 className="text-3xl sm:text-5xl font-black text-white">
-            Ready to Begin Your Championship Journey?
+            Ready to Elevate Your Athletic & Academic Potential?
           </h2>
           <p className="text-sm sm:text-base text-blue-100 max-w-2xl mx-auto font-medium">
-            Submit your student profile today. Our admissions and athletic coaching committee will review your video dossiers and invite qualified candidates for campus assessment trials.
+            Applications are evaluated on competitive athletic track records, performance telemetry, and academic transcripts. Qualified candidates receive invitations for on-campus assessment trials.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
@@ -532,7 +532,7 @@ export default function HomePage() {
               href="/portal"
               className="px-7 py-4 rounded-xl font-bold bg-blue-900/60 hover:bg-blue-800 text-white border border-blue-400/40 transition-all text-sm"
             >
-              Test Live Portal (All Roles)
+              Explore Operations Portal
             </Link>
           </div>
         </div>
