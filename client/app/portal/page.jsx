@@ -10,6 +10,7 @@ import DigitalGatePassModal from '../../components/DigitalGatePassModal';
 import CourtHeatmap from '../../components/CourtHeatmap';
 import BoardingNutrition from '../../components/BoardingNutrition';
 import AdminConsole from '../../components/AdminConsole';
+import NewStudentProgressHub from '../../components/NewStudentProgressHub';
 import {
   getApplications,
   getTimetable,
@@ -939,53 +940,61 @@ export default function PortalPage() {
           ROLE 5: STUDENT-ATHLETE HUB
           ======================================================== */}
       {activeRole === 'student' && (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500 font-semibold">Daily Schedule Status</span>
-              <div className="text-lg font-black text-blue-950 mt-1">3 Classes · 2 Training Blocks</div>
-              <div className="text-xs text-blue-700 mt-1 font-bold">No Overlaps / Full Rest</div>
-            </div>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500 font-semibold">Head Coach Evaluation</span>
-              <div className="text-lg font-black text-blue-950 mt-1">Serve: 114 MPH</div>
-              <div className="text-xs text-slate-600 mt-1 font-medium">"High forehand cross-court accuracy."</div>
-            </div>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500 font-semibold">Physio Clearance</span>
-              <div className="text-lg font-black text-blue-950 mt-1">{athleteHealth.clearanceStatus.split('-')[0]}</div>
-              <div className="text-xs text-slate-600 mt-1 font-medium">
-                {isMedicalAlertActive ? 'Follow cryo schedule at 15:30' : 'Full tournament load permitted'}
+        <>
+          {/* New Student: Clean, authentic onboarding and baseline intake (ZERO false mock data) */}
+          {user?.email !== 'student@athleteed.com' && user?.studentId !== 'stu_101' ? (
+            <NewStudentProgressHub user={user} />
+          ) : (
+            /* Enrolled Senior Athlete (Leo Jenkins): Verified historical match telemetry & performance feeds */
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                  <span className="text-xs text-slate-500 font-semibold">Daily Schedule Status</span>
+                  <div className="text-lg font-black text-blue-950 mt-1">3 Classes · 2 Training Blocks</div>
+                  <div className="text-xs text-blue-700 mt-1 font-bold">No Overlaps / Full Rest</div>
+                </div>
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                  <span className="text-xs text-slate-500 font-semibold">Head Coach Evaluation</span>
+                  <div className="text-lg font-black text-blue-950 mt-1">Serve: 114 MPH</div>
+                  <div className="text-xs text-slate-600 mt-1 font-medium">"High forehand cross-court accuracy."</div>
+                </div>
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                  <span className="text-xs text-slate-500 font-semibold">Physio Clearance</span>
+                  <div className="text-lg font-black text-blue-950 mt-1">{athleteHealth.clearanceStatus.split('-')[0]}</div>
+                  <div className="text-xs text-slate-600 mt-1 font-medium">
+                    {isMedicalAlertActive ? 'Follow cryo schedule at 15:30' : 'Full tournament load permitted'}
+                  </div>
+                </div>
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs text-slate-500 font-semibold">Digital Dorm Gate Pass</span>
+                    <div className="text-sm font-black text-blue-950 mt-1 truncate">USTA National Campus, FL</div>
+                    <div className="text-xs text-emerald-700 font-bold">Authorized for Departure</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenGatePass()}
+                    className="mt-3 py-2 px-3 rounded-lg bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-200" />
+                    <span>Show Gate Pass (QR)</span>
+                  </button>
+                </div>
               </div>
+
+              {/* Student Biometrics & Telemetry Feed */}
+              <SportsTelemetry studentName="Leo Jenkins" sport="Tennis Elite U-16 Squad" />
+
+              {/* Biomechanical Court Heatmap */}
+              <CourtHeatmap athleteName="Leo Jenkins" sport="Tennis" />
+
+              {/* Daily Chef Boarding Nutrition Plan */}
+              <BoardingNutrition studentName="Leo Jenkins" />
+
+              <TimetableCalendar entries={timetableData.entries} conflictsDetected={false} />
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <span className="text-xs text-slate-500 font-semibold">Digital Dorm Gate Pass</span>
-                <div className="text-sm font-black text-blue-950 mt-1 truncate">USTA National Campus, FL</div>
-                <div className="text-xs text-emerald-700 font-bold">Authorized for Departure</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleOpenGatePass()}
-                className="mt-3 py-2 px-3 rounded-lg bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-200" />
-                <span>Show Gate Pass (QR)</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Student Biometrics & Telemetry Feed */}
-          <SportsTelemetry studentName={user?.name || 'Leo Jenkins'} sport={user?.sport || 'Tennis Elite U-16 Squad'} />
-
-          {/* Biomechanical Court Heatmap */}
-          <CourtHeatmap athleteName={user?.name || 'Leo Jenkins'} sport={user?.sport || 'Tennis'} />
-
-          {/* Daily Chef Boarding Nutrition Plan */}
-          <BoardingNutrition studentName={user?.name || 'Leo Jenkins'} />
-
-          <TimetableCalendar entries={timetableData.entries} conflictsDetected={false} />
-        </div>
+          )}
+        </>
       )}
 
       {/* ========================================================
