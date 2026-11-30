@@ -17,7 +17,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="light">
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-blue-900 selection:text-white relative">
+      <body className="min-h-screen flex flex-col bg-[#F9FAFB] text-[#111827] antialiased selection:bg-[#FF5A1F] selection:text-white relative">
         <AuthProvider>
           <Sports3DCanvas />
           <ScrollAnimationManager />

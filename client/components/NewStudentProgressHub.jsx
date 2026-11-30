@@ -142,24 +142,24 @@ export default function NewStudentProgressHub({ user }) {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* 1. New Student Welcome & Onboarding Dossier Header */}
-      <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-950/20 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#0a0e17] via-[#111827] to-[#1F2937] border border-[#374151] rounded-3xl p-6 sm:p-8 text-white shadow-2xl relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-800/80 border border-blue-600/50 text-[11px] font-bold tracking-wider uppercase text-blue-200">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF5A1F]/15 border border-[#FF5A1F]/30 text-[11px] font-bold tracking-wider uppercase text-[#FF5A1F]">
+              <Sparkles className="w-3.5 h-3.5 text-[#FF5A1F]" />
               <span>Incoming Student-Athlete Intake Portal</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Welcome, {user?.name}
             </h2>
-            <div className="text-xs sm:text-sm text-blue-200/90 font-medium flex flex-wrap items-center gap-x-4 gap-y-1">
+            <div className="text-xs sm:text-sm text-slate-300 font-medium flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>Dossier: <strong className="font-mono text-white">{user?.uid || 'AE-2026-NEW'}</strong></span>
               <span>·</span>
-              <span>Primary Sport: <strong className="text-amber-300">{progressData.sport}</strong></span>
+              <span>Primary Sport: <strong className="text-[#FF5A1F]">{progressData.sport}</strong></span>
               <span>·</span>
               <span>Status: <strong className="text-emerald-400">Account Approved & Active</strong></span>
             </div>
-            <p className="text-xs text-blue-200/80 max-w-2xl pt-1">
+            <p className="text-xs text-slate-400 max-w-2xl pt-1">
               Your dashboard will progressively unlock metrics, court heatmaps, and timetable schedules as your initial evaluations and coaching baseline sessions are completed.
             </p>
           </div>
@@ -167,23 +167,23 @@ export default function NewStudentProgressHub({ user }) {
           <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
             <button
               onClick={() => setLogModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition-all"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF5A1F] hover:bg-[#E04B14] text-white font-bold text-xs shadow-lg shadow-[#FF5A1F]/25 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>{hasLoggedBaseline ? 'Update Assessment Progress' : 'Log Physical Baseline Intake'}</span>
             </button>
             <button
               onClick={() => setPassModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs transition-all"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F2937] hover:bg-[#374151] border border-[#374151] text-white font-semibold text-xs transition-all"
             >
-              <DoorOpen className="w-4 h-4 text-amber-300" />
+              <DoorOpen className="w-4 h-4 text-[#FF5A1F]" />
               <span>Request Outing / Leave Pass</span>
             </button>
           </div>
         </div>
 
         {/* Ambient glow */}
-        <div className="absolute -right-12 -top-12 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -top-12 w-64 h-64 bg-[#FF5A1F]/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {saveSuccess && (

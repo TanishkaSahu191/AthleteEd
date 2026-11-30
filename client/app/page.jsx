@@ -136,28 +136,28 @@ export default function HomePage() {
 
   return (
     <div className="space-y-24 pb-24 text-slate-900">
-      {/* 1. HERO SECTION WITH SCROLL-DRIVEN PARALLAX (LIGHT WHITE & NAVY BLUE) */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden pt-8 pb-16 bg-gradient-to-b from-white/70 via-blue-50/10 to-transparent">
-        {/* Soft navy radial glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,_rgba(30,58,138,0.04),transparent_65%)] pointer-events-none" />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-100/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-100/30 rounded-full blur-3xl pointer-events-none" />
+      {/* 1. HERO SECTION WITH SCROLL-DRIVEN PARALLAX (DARK CHARCOAL & ELECTRIC ORANGE) */}
+      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden pt-8 pb-16 bg-gradient-to-b from-[#0a0e17] via-[#111827] to-[#0a0e17] text-white border-b border-[#374151]">
+        {/* Soft Electric Orange radial glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,_rgba(255,90,31,0.08),transparent_65%)] pointer-events-none" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#FF5A1F]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#FF7A47]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <div className="max-w-3xl mx-auto space-y-6">
             {/* Pill */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-blue-200 text-blue-900 text-xs font-bold tracking-wide shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-blue-700" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111827] border border-[#FF5A1F]/40 text-[#FF5A1F] text-xs font-bold tracking-wide shadow-md shadow-[#FF5A1F]/10">
+              <Sparkles className="w-3.5 h-3.5 text-[#FF5A1F]" />
               <span>Accredited Academic Boarding · Admissions Open 2026-2027</span>
             </div>
 
-            {/* Main Heading in Deep Navy Blue */}
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-blue-950 tracking-tight leading-[1.08] drop-shadow-xs">
-              Dual Excellence: <span className="bg-gradient-to-r from-blue-900 via-blue-700 to-indigo-700 bg-clip-text text-transparent">Elite Athletic Coaching</span> & Accredited Academics
+            {/* Main Heading */}
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08] drop-shadow-sm">
+              Dual Excellence: <span className="bg-gradient-to-r from-[#FF5A1F] via-[#FF7A47] to-amber-400 bg-clip-text text-transparent">Elite Athletic Coaching</span> & Accredited Academics
             </h1>
 
             {/* Subheading */}
-            <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-medium max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-medium max-w-2xl mx-auto">
               A premier residential boarding academy delivering structured Long-Term Athletic Development (LTAD), sports biomechanics, and college-preparatory academics on a synchronized, conflict-free timetable.
             </p>
 
@@ -165,53 +165,53 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <Link
                 href="/admissions"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-bold bg-blue-900 hover:bg-blue-950 text-white transition-all shadow-xl shadow-blue-950/20 text-sm hover:scale-105 active:scale-95 duration-200"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-bold bg-[#FF5A1F] hover:bg-[#E04B14] text-white transition-all shadow-xl shadow-[#FF5A1F]/30 text-sm hover:scale-105 active:scale-95 duration-200"
               >
                 <span>Apply for 2026 Admissions</span>
-                <ArrowRight className="w-4 h-4 text-blue-200" />
+                <ArrowRight className="w-4 h-4 text-white" />
               </Link>
 
               <Link
                 href="/portal"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-bold bg-white/90 hover:bg-white text-blue-950 border border-slate-300 transition-all text-sm shadow-sm hover:border-blue-500/50 backdrop-blur-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-bold bg-[#1F2937] hover:bg-[#374151] text-white border border-[#374151] hover:border-[#FF5A1F] transition-all text-sm shadow-sm backdrop-blur-sm"
               >
-                <Zap className="w-4 h-4 text-blue-700" />
+                <Zap className="w-4 h-4 text-[#FF5A1F]" />
                 <span>Launch Operations Portal</span>
               </Link>
             </div>
 
-            {/* KPI Badges with Dark Mode Hover */}
+            {/* KPI Badges with Theme Hover */}
             <div className="pt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80 hover:-translate-y-1 transition-all duration-300 group">
-                <div className="text-3xl font-black text-blue-950 group-hover:text-white transition-colors duration-300">
+              <div className="p-4 rounded-2xl bg-[#111827]/90 backdrop-blur-md border border-[#374151] shadow-md hover:border-[#FF5A1F] hover:shadow-xl hover:shadow-[#FF5A1F]/15 hover:-translate-y-1 transition-all duration-300 group">
+                <div className="text-3xl font-black text-[#FF5A1F] transition-colors duration-300">
                   <AnimatedCounter end={98} suffix="%" />
                 </div>
-                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">NCAA & College Placed</div>
+                <div className="text-xs text-slate-400 font-semibold mt-1">NCAA & College Placed</div>
               </div>
-              <div className="p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80 hover:-translate-y-1 transition-all duration-300 group">
-                <div className="text-3xl font-black text-blue-700 group-hover:text-blue-400 transition-colors duration-300">
+              <div className="p-4 rounded-2xl bg-[#111827]/90 backdrop-blur-md border border-[#374151] shadow-md hover:border-[#FF5A1F] hover:shadow-xl hover:shadow-[#FF5A1F]/15 hover:-translate-y-1 transition-all duration-300 group">
+                <div className="text-3xl font-black text-white transition-colors duration-300">
                   1 : <AnimatedCounter end={8} />
                 </div>
-                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">Coach-to-Athlete Ratio</div>
+                <div className="text-xs text-slate-400 font-semibold mt-1">Coach-to-Athlete Ratio</div>
               </div>
-              <div className="p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80 hover:-translate-y-1 transition-all duration-300 group">
-                <div className="text-3xl font-black text-blue-950 group-hover:text-white transition-colors duration-300">
+              <div className="p-4 rounded-2xl bg-[#111827]/90 backdrop-blur-md border border-[#374151] shadow-md hover:border-[#FF5A1F] hover:shadow-xl hover:shadow-[#FF5A1F]/15 hover:-translate-y-1 transition-all duration-300 group">
+                <div className="text-3xl font-black text-[#FF5A1F] transition-colors duration-300">
                   <AnimatedCounter end={3.85} decimals={2} />
                 </div>
-                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">Average Academic GPA</div>
+                <div className="text-xs text-slate-400 font-semibold mt-1">Average Academic GPA</div>
               </div>
-              <div className="p-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80 hover:-translate-y-1 transition-all duration-300 group">
-                <div className="text-3xl font-black text-blue-700 group-hover:text-emerald-400 transition-colors duration-300">
+              <div className="p-4 rounded-2xl bg-[#111827]/90 backdrop-blur-md border border-[#374151] shadow-md hover:border-[#FF5A1F] hover:shadow-xl hover:shadow-[#FF5A1F]/15 hover:-translate-y-1 transition-all duration-300 group">
+                <div className="text-3xl font-black text-white transition-colors duration-300">
                   <AnimatedCounter end={0} />
                 </div>
-                <div className="text-xs text-slate-500 group-hover:text-slate-300 font-semibold mt-1 transition-colors duration-300">Schedule Conflicts</div>
+                <div className="text-xs text-slate-400 font-semibold mt-1">Schedule Conflicts</div>
               </div>
             </div>
 
             {/* Scroll Indicator Prompt */}
             <div className="pt-8 flex flex-col items-center justify-center text-slate-400 text-xs animate-bounce font-medium">
               <span>Scroll down to explore daily schedule & sport pathways</span>
-              <ChevronDown className="w-4 h-4 mt-1 text-blue-700" />
+              <ChevronDown className="w-4 h-4 mt-1 text-[#FF5A1F]" />
             </div>
           </div>
         </div>
@@ -220,10 +220,10 @@ export default function HomePage() {
       {/* 2. SCROLLYTELLING SECTION: A DAY IN THE LIFE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-xs font-black uppercase tracking-widest text-blue-800">
+          <span className="text-xs font-black uppercase tracking-widest text-[#FF5A1F]">
             Harmonized Daily Rhythm
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-blue-950 mt-2">
+          <h2 className="text-3xl sm:text-4xl font-black text-[#111827] mt-2">
             A Structured Day in the Life of a Student-Athlete
           </h2>
           <p className="text-sm text-slate-600 mt-2 font-medium">
@@ -244,14 +244,14 @@ export default function HomePage() {
                   onClick={() => setActiveHour(index)}
                   className={`scroll-card-reveal cursor-pointer p-6 rounded-2xl border transition-all duration-300 ${
                     isSelected
-                      ? 'bg-white border-2 border-blue-900 shadow-lg shadow-blue-950/10 scale-[1.01]'
+                      ? 'bg-white border-2 border-[#FF5A1F] shadow-lg shadow-[#FF5A1F]/15 scale-[1.01]'
                       : 'bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
                     <div className="flex items-center gap-3.5">
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
-                        <Icon className="w-5 h-5 text-blue-800" />
+                      <div className="p-2.5 rounded-xl bg-[#FF5A1F]/10 border border-[#FF5A1F]/30 text-[#FF5A1F]">
+                        <Icon className="w-5 h-5 text-[#FF5A1F]" />
                       </div>
                       <div>
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -261,7 +261,7 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-950 self-start sm:self-auto">
+                    <div className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-[#111827] border border-[#374151] text-white self-start sm:self-auto">
                       {slot.time}
                     </div>
                   </div>
@@ -278,8 +278,8 @@ export default function HomePage() {
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
             <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-md space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span className="text-xs uppercase font-black tracking-wider text-blue-950 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-700 animate-ping" />
+                <span className="text-xs uppercase font-black tracking-wider text-[#111827] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#FF5A1F] animate-ping" />
                   Active Routine Sync
                 </span>
                 <span className="text-[11px] text-slate-500 font-semibold">Olympus Campus</span>
@@ -287,8 +287,8 @@ export default function HomePage() {
 
               <div>
                 <span className="text-xs font-mono text-slate-500 font-semibold">Selected Window:</span>
-                <div className="text-lg font-black text-blue-950 mt-0.5">{athleteDaySchedule[activeHour].time}</div>
-                <div className="text-sm font-bold text-blue-700 mt-1">{athleteDaySchedule[activeHour].title}</div>
+                <div className="text-lg font-black text-[#111827] mt-0.5">{athleteDaySchedule[activeHour].time}</div>
+                <div className="text-sm font-bold text-[#FF5A1F] mt-1">{athleteDaySchedule[activeHour].title}</div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs font-medium">
@@ -305,8 +305,8 @@ export default function HomePage() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500">Parent Portal:</span>
-                  <span className="text-blue-700 font-bold flex items-center gap-1">
-                    <Radio className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="text-[#FF5A1F] font-bold flex items-center gap-1">
+                    <Radio className="w-3.5 h-3.5 text-[#FF5A1F]" />
                     <span>Real-Time Sync</span>
                   </span>
                 </div>
@@ -314,10 +314,10 @@ export default function HomePage() {
 
               <Link
                 href="/portal"
-                className="w-full py-3.5 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-blue-950/20"
+                className="w-full py-3.5 rounded-xl bg-[#FF5A1F] hover:bg-[#E04B14] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-[#FF5A1F]/20"
               >
                 <span>View Full Timetable in Portal</span>
-                <ArrowRight className="w-4 h-4 text-blue-200" />
+                <ArrowRight className="w-4 h-4 text-white" />
               </Link>
             </div>
           </div>
@@ -328,16 +328,16 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-slate-200 gap-4">
           <div>
-            <span className="text-xs font-black uppercase tracking-widest text-blue-800">
+            <span className="text-xs font-black uppercase tracking-widest text-[#FF5A1F]">
               Olympic & Pro Pathways
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-blue-950 mt-1">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#111827] mt-1">
               Six Elite Sports Academies
             </h2>
           </div>
           <Link
             href="/programs"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-800 hover:text-blue-950"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF5A1F] hover:text-[#E04B14]"
           >
             <span>Explore All Academic Programs</span>
             <ArrowRight className="w-4 h-4" />
@@ -350,7 +350,7 @@ export default function HomePage() {
             return (
               <div
                 key={idx}
-                className="scroll-card-reveal bg-white border border-slate-200 rounded-2xl overflow-hidden transition-all duration-300 group flex flex-col justify-between hover:-translate-y-1.5 shadow-sm hover:shadow-2xl hover:shadow-blue-950/40 hover:bg-[#071330] hover:border-blue-500/80"
+                className="scroll-card-reveal bg-white border border-slate-200 rounded-2xl overflow-hidden transition-all duration-300 group flex flex-col justify-between hover:-translate-y-1.5 shadow-sm hover:shadow-2xl hover:shadow-black/20 hover:border-[#FF5A1F]"
               >
                 <div>
                   {/* Reference Image with Zoom Hover */}
@@ -362,38 +362,38 @@ export default function HomePage() {
                       className="object-cover group-hover:scale-110 transition-transform duration-500"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                    <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-blue-950 shadow-sm group-hover:bg-blue-900/90 group-hover:text-blue-100 group-hover:border group-hover:border-blue-500 transition-colors duration-300">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17]/80 via-transparent to-transparent" />
+                    <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#111827]/90 backdrop-blur-md text-white border border-[#374151] shadow-sm">
                       {s.badge}
                     </span>
-                    <div className="absolute bottom-3 left-3 p-2 rounded-xl bg-white/95 backdrop-blur-md text-blue-900 shadow-md group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
-                      <Icon className="w-5 h-5 text-blue-800 group-hover:text-white transition-colors duration-300" />
+                    <div className="absolute bottom-3 left-3 p-2 rounded-xl bg-[#FF5A1F] text-white shadow-md">
+                      <Icon className="w-5 h-5 text-white" />
                     </div>
                   </div>
 
                   <div className="p-6">
-                    <h3 className="text-xl font-black text-blue-950 mb-1 group-hover:text-white transition-colors duration-300">
+                    <h3 className="text-xl font-black text-[#111827] mb-1">
                       {s.title}
                     </h3>
-                    <div className="text-xs font-bold text-blue-700 mb-2 group-hover:text-blue-400 transition-colors duration-300">
+                    <div className="text-xs font-bold text-[#FF5A1F] mb-2">
                       {s.level}
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4 font-medium group-hover:text-slate-300 transition-colors duration-300">
+                    <p className="text-xs text-slate-600 leading-relaxed mb-4 font-medium">
                       {s.desc}
                     </p>
-                    <div className="text-[11px] text-slate-500 border-t border-slate-100 group-hover:border-slate-800/80 pt-3 font-semibold group-hover:text-slate-400 transition-colors duration-300">
-                      Track Record: <span className="text-slate-800 font-bold group-hover:text-white transition-colors duration-300">{s.stats}</span>
+                    <div className="text-[11px] text-slate-500 border-t border-slate-100 pt-3 font-semibold">
+                      Track Record: <span className="text-slate-800 font-bold">{s.stats}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="px-6 pb-6 pt-2 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 group-hover:text-slate-400 transition-colors duration-300 font-medium">
+                  <span className="text-slate-500 font-medium">
                     Residential Boarding
                   </span>
                   <Link
                     href="/admissions"
-                    className="font-bold text-blue-900 group-hover:text-blue-400 inline-flex items-center gap-1.5 group-hover:translate-x-1.5 transition-all"
+                    className="font-bold text-[#FF5A1F] hover:text-[#E04B14] inline-flex items-center gap-1.5 hover:translate-x-1 transition-all"
                   >
                     <span>Apply Now</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -514,23 +514,23 @@ export default function HomePage() {
 
       {/* 5. BOTTOM CTA SECTION */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="scroll-card-reveal bg-gradient-to-r from-blue-950 via-blue-900 to-blue-950 border border-blue-900 rounded-3xl p-8 sm:p-14 shadow-2xl space-y-6 text-white">
+        <div className="scroll-card-reveal bg-gradient-to-r from-[#0a0e17] via-[#111827] to-[#1a2333] border border-[#374151] rounded-3xl p-8 sm:p-14 shadow-2xl space-y-6 text-white">
           <h2 className="text-3xl sm:text-5xl font-black text-white">
             Ready to Elevate Your Athletic & Academic Potential?
           </h2>
-          <p className="text-sm sm:text-base text-blue-100 max-w-2xl mx-auto font-medium">
+          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto font-medium">
             Applications are evaluated on competitive athletic track records, performance telemetry, and academic transcripts. Qualified candidates receive invitations for on-campus assessment trials.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
               href="/admissions"
-              className="px-7 py-4 rounded-xl font-bold bg-white hover:bg-slate-100 text-blue-950 transition-all text-sm shadow-xl shadow-black/20 hover:scale-105"
+              className="px-7 py-4 rounded-xl font-bold bg-[#FF5A1F] hover:bg-[#E04B14] text-white transition-all text-sm shadow-xl shadow-[#FF5A1F]/30 hover:scale-105 duration-200"
             >
               Start Online Application
             </Link>
             <Link
               href="/portal"
-              className="px-7 py-4 rounded-xl font-bold bg-blue-900/60 hover:bg-blue-800 text-white border border-blue-400/40 transition-all text-sm"
+              className="px-7 py-4 rounded-xl font-bold bg-[#1F2937] hover:bg-[#374151] text-white border border-[#374151] hover:border-[#FF5A1F] transition-all text-sm"
             >
               Explore Operations Portal
             </Link>

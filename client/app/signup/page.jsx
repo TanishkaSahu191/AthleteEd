@@ -64,11 +64,11 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-7 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50">
+    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#0a0e17] to-[#111827]">
+      <div className="max-w-md w-full space-y-7 bg-[#111827] text-white p-8 sm:p-10 rounded-3xl border border-[#374151] shadow-2xl shadow-black/60">
         {/* Brand Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 mb-4 border border-emerald-200 shadow-xs">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#FF5A1F]/15 mb-4 border border-[#FF5A1F]/30 shadow-md">
             <Image
               src="/logo-icon.png"
               alt="AthleteEd Logo"
@@ -78,31 +78,31 @@ export default function SignUpPage() {
               priority
             />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Create Your ATHLETE<span className="text-emerald-600">ED</span> Account
+          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Create Your ATHLETE<span className="text-[#FF5A1F]">ED</span> Account
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-500 font-medium">
+          <p className="mt-2 text-xs sm:text-sm text-slate-400 font-medium">
             Complete Sports Management · Unified Student-Athlete Admissions
           </p>
         </div>
 
-        {/* Role Notice (Requirement 4: Role not selectable, defaults to student) */}
-        <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/80 text-blue-950 text-xs leading-relaxed">
-          <GraduationCap className="w-5 h-5 text-blue-800 shrink-0 mt-0.5" />
+        {/* Role Notice */}
+        <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#1F2937] border border-[#374151] text-slate-300 text-xs leading-relaxed">
+          <GraduationCap className="w-5 h-5 text-[#FF5A1F] shrink-0 mt-0.5" />
           <div>
-            <span className="font-bold block uppercase tracking-wider text-[11px] text-blue-900">
+            <span className="font-bold block uppercase tracking-wider text-[11px] text-white">
               Default Role: Student-Athlete
             </span>
             <span>
-              All new profiles are registered as Student-Athletes. Role promotions to Parent, Coach, Faculty, or Academy Admin are strictly granted by the Academy Director via the Admin Console.
+              All new profiles are registered as Student-Athletes. Role promotions to Parent, Coach, Faculty, or Academy Admin are granted by the Academy Director via the Admin Console.
             </span>
           </div>
         </div>
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+          <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs sm:text-sm">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}
@@ -110,7 +110,7 @@ export default function SignUpPage() {
         {/* Registration Form */}
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
               Full Name
             </label>
             <div className="relative">
@@ -123,13 +123,13 @@ export default function SignUpPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Marcus Vance or Maya Lin"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#374151] bg-[#1F2937] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] focus:border-transparent transition-all"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
               Email Address
             </label>
             <div className="relative">
@@ -142,13 +142,13 @@ export default function SignUpPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="athlete@athleteed.com"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#374151] bg-[#1F2937] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] focus:border-transparent transition-all"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
               Password (min 6 characters)
             </label>
             <div className="relative">
@@ -161,12 +161,12 @@ export default function SignUpPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#374151] bg-[#1F2937] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] focus:border-transparent transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -174,7 +174,7 @@ export default function SignUpPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
               Confirm Password
             </label>
             <div className="relative">
@@ -187,7 +187,7 @@ export default function SignUpPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#374151] bg-[#1F2937] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] focus:border-transparent transition-all"
               />
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full mt-2 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-blue-900 hover:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-900 transition-all shadow-md shadow-blue-900/20 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full mt-2 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-[#FF5A1F] hover:bg-[#E04B14] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FF5A1F] transition-all shadow-lg shadow-[#FF5A1F]/25 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {submitting ? (
               <span className="flex items-center gap-2">
@@ -212,12 +212,12 @@ export default function SignUpPage() {
         </form>
 
         {/* Existing account prompt */}
-        <div className="text-center pt-2 border-t border-slate-100">
-          <p className="text-xs text-slate-500">
+        <div className="text-center pt-2 border-t border-[#374151]">
+          <p className="text-xs text-slate-400">
             Already have an active account?{' '}
             <Link
               href="/login"
-              className="font-bold text-blue-900 hover:text-blue-700 underline underline-offset-2"
+              className="font-bold text-[#FF5A1F] hover:text-[#FF7A47] underline underline-offset-2"
             >
               Sign In
             </Link>

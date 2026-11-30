@@ -9,6 +9,48 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        theme: {
+          charcoal: '#111827',
+          black: '#0a0e17',
+          orange: '#FF5A1F',
+          'orange-hover': '#E04B14',
+          'orange-light': '#FF7A47',
+          'slate-grey': '#374151',
+          white: '#FFFFFF',
+        },
+        electric: {
+          orange: '#FF5A1F',
+          hover: '#E04B14',
+          light: '#FF7A47',
+          glow: 'rgba(255, 90, 31, 0.25)',
+        },
+        charcoal: {
+          DEFAULT: '#111827',
+          50: '#f9fafb',
+          100: '#f3f4f6',
+          200: '#e5e7eb',
+          300: '#d1d5db',
+          400: '#9ca3af',
+          500: '#6b7280',
+          600: '#4b5563',
+          700: '#374151',
+          800: '#1f2937',
+          900: '#111827',
+          950: '#0a0e17',
+        },
+        orange: {
+          50: '#fff7ed',
+          100: '#ffedd5',
+          200: '#fed7aa',
+          300: '#fdba74',
+          400: '#fb923c',
+          500: '#FF5A1F',
+          600: '#E04B14',
+          700: '#c23e0e',
+          800: '#9a3412',
+          900: '#7c2d12',
+          950: '#431407',
+        },
         navy: {
           50: '#f0f5fa',
           100: '#e1ecf5',

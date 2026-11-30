@@ -43,11 +43,11 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50">
+    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#0a0e17] to-[#111827]">
+      <div className="max-w-md w-full bg-[#111827] text-white p-8 sm:p-10 rounded-3xl border border-[#374151] shadow-2xl shadow-black/60">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 mb-4 border border-emerald-200 shadow-xs">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#FF5A1F]/15 mb-4 border border-[#FF5A1F]/30 shadow-md">
             <Image
               src="/logo-icon.png"
               alt="AthleteEd Logo"
@@ -57,30 +57,30 @@ export default function ForgotPasswordPage() {
               priority
             />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Reset Password · ATHLETE<span className="text-emerald-600">ED</span>
+          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Reset Password · ATHLETE<span className="text-[#FF5A1F]">ED</span>
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-500 font-medium">
+          <p className="mt-2 text-xs sm:text-sm text-slate-400 font-medium">
             Complete Sports Management · Enter your registered email to receive recovery instructions.
           </p>
         </div>
 
         {submitted ? (
           <div className="text-center py-4 space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-[#FF5A1F]/15 border border-[#FF5A1F]/30 text-[#FF5A1F] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-blue-950">Instructions Dispatched</h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 className="text-lg font-bold text-white">Instructions Dispatched</h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               {message}
             </p>
-            <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">
+            <div className="p-3.5 bg-[#1F2937] border border-[#374151] rounded-xl text-xs text-slate-400">
               For security compliance, reset tokens expire in 30 minutes. Check your junk folder if not received.
             </div>
             <div className="pt-4">
               <Link
                 href="/login"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-blue-900 hover:bg-blue-950 transition-all shadow-md shadow-blue-900/20"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-[#FF5A1F] hover:bg-[#E04B14] transition-all shadow-md shadow-[#FF5A1F]/20"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Return to Sign In</span>
@@ -90,14 +90,14 @@ export default function ForgotPasswordPage() {
         ) : (
           <form className="space-y-5" onSubmit={handleSubmit}>
             {error && (
-              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs sm:text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
                 <span>{error}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
                 Registered Email Address
               </label>
               <div className="relative">
@@ -110,7 +110,7 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@athleteed.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#374151] bg-[#1F2937] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] focus:border-transparent transition-all"
                 />
               </div>
             </div>
@@ -118,7 +118,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-blue-900 hover:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-900 transition-all shadow-md shadow-blue-900/20 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-[#FF5A1F] hover:bg-[#E04B14] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FF5A1F] transition-all shadow-lg shadow-[#FF5A1F]/25 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <span className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
             <div className="text-center pt-2">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-900 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-[#FF5A1F] transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
