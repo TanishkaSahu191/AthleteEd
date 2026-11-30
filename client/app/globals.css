@@ -3,12 +3,14 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  --foreground: #111827;
-  --background: #ffffff;
-  --dark-charcoal: #111827;
-  --electric-orange: #FF5A1F;
-  --slate-grey: #374151;
+  color-scheme: dark;
+  --foreground: #ffffff;
+  --background: #080E0A;
+  --pitch-dark: #080E0A;
+  --pitch-card: #0D1912;
+  --emerald-accent: #10B981;
+  --emerald-light: #34D399;
+  --text-muted: #9CA3AF;
 }
 
 body {
@@ -19,10 +21,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Custom Selection in Electric Orange */
+/* Custom Selection in Pitch Emerald */
 ::selection {
-  background: #FF5A1F;
-  color: #ffffff;
+  background: #10B981;
+  color: #080E0A;
 }
 
 /* Accessible Smooth Scrollbar */
@@ -34,24 +36,24 @@ html {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #111827;
+  background: #080E0A;
 }
 ::-webkit-scrollbar-thumb {
-  background: #FF5A1F;
+  background: #1B3827;
   border-radius: 9999px;
-  border: 2px solid #111827;
+  border: 2px solid #080E0A;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #E04B14;
+  background: #10B981;
 }
 
 /* ========================================================
    MODERN CSS SCROLL-DRIVEN ANIMATIONS (SPORTS THEME)
-   Electric Orange + Dark Charcoal + White
+   Deep Stadium Emerald + Pitch Obsidian + Pure White
    ======================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* 1. Root Scroll Progress Bar (Electric Orange Gradient) */
+  /* 1. Root Scroll Progress Bar (Emerald Gradient) */
   @supports (animation-timeline: scroll()) {
     @keyframes grow-scroll-progress {
       from {
@@ -67,8 +69,8 @@ html {
       top: 0;
       left: 0;
       width: 100%;
-      height: 4px;
-      background: linear-gradient(90deg, #FF5A1F, #FF7A47, #FFA07A);
+      height: 3px;
+      background: linear-gradient(90deg, #10B981, #34D399, #A7F3D0);
       transform-origin: 0 50%;
       z-index: 9999;
       animation: grow-scroll-progress auto linear;

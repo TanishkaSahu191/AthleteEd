@@ -42,16 +42,16 @@ export default function Sports3DCanvas() {
 
     const soccerGeo = new THREE.IcosahedronGeometry(1.8, 1);
     const soccerWireMat = new THREE.MeshBasicMaterial({
-      color: 0x1e3a8a, // deep navy blue
+      color: 0x065f46, // deep pitch emerald
       wireframe: true,
       transparent: true,
-      opacity: 0.38
+      opacity: 0.35
     });
     const soccerMesh = new THREE.Mesh(soccerGeo, soccerWireMat);
 
     // Vertices nodes
     const soccerPointsMat = new THREE.PointsMaterial({
-      color: 0x2563eb,
+      color: 0x10b981,
       size: 0.08,
       transparent: true,
       opacity: 0.85
@@ -63,9 +63,9 @@ export default function Sports3DCanvas() {
     // Surrounding Velocity Orbit Ring
     const orbitGeo = new THREE.TorusGeometry(2.5, 0.02, 12, 64);
     const orbitMat = new THREE.MeshBasicMaterial({
-      color: 0x3b82f6,
+      color: 0x34d399,
       transparent: true,
-      opacity: 0.3
+      opacity: 0.25
     });
     const orbitMesh = new THREE.Mesh(orbitGeo, orbitMat);
     orbitMesh.rotation.x = Math.PI * 0.4;
@@ -89,7 +89,7 @@ export default function Sports3DCanvas() {
       const points = curve.getPoints(90).map(p => new THREE.Vector3(p.x, p.y, 0));
       const laneGeo = new THREE.BufferGeometry().setFromPoints(points);
       const laneMat = new THREE.LineBasicMaterial({
-        color: i % 2 === 0 ? 0x1e3a8a : 0x2563eb,
+        color: i % 2 === 0 ? 0x064e3b : 0x10b981,
         transparent: true,
         opacity: 0.22 - i * 0.03
       });
@@ -106,7 +106,7 @@ export default function Sports3DCanvas() {
 
     const tennisSphereGeo = new THREE.SphereGeometry(1.5, 24, 24);
     const tennisSphereMat = new THREE.MeshBasicMaterial({
-      color: 0x1e3a8a,
+      color: 0x065f46,
       wireframe: true,
       transparent: true,
       opacity: 0.2
@@ -127,7 +127,7 @@ export default function Sports3DCanvas() {
     const seamGeo = new THREE.BufferGeometry().setFromPoints(seamPoints);
     const seamLine = new THREE.LineLoop(
       seamGeo,
-      new THREE.LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.75 })
+      new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.75 })
     );
     tennisGroup.add(seamLine);
     scene.add(tennisGroup);
@@ -140,7 +140,7 @@ export default function Sports3DCanvas() {
 
     const bballGeo = new THREE.SphereGeometry(1.6, 20, 20);
     const bballMat = new THREE.MeshBasicMaterial({
-      color: 0x1d4ed8,
+      color: 0x047857,
       wireframe: true,
       transparent: true,
       opacity: 0.16
@@ -149,7 +149,7 @@ export default function Sports3DCanvas() {
     bballGroup.add(bballMesh);
 
     const ribGeo = new THREE.TorusGeometry(1.62, 0.02, 8, 48);
-    const ribMat = new THREE.MeshBasicMaterial({ color: 0x1e3a8a, transparent: true, opacity: 0.55 });
+    const ribMat = new THREE.MeshBasicMaterial({ color: 0x065f46, transparent: true, opacity: 0.55 });
     const rib1 = new THREE.Mesh(ribGeo, ribMat);
     const rib2 = new THREE.Mesh(ribGeo, ribMat);
     rib2.rotation.x = Math.PI / 2;
@@ -171,7 +171,7 @@ export default function Sports3DCanvas() {
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0x3b82f6,
+      color: 0x10b981,
       size: 0.065,
       transparent: true,
       opacity: 0.45

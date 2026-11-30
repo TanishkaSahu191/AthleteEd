@@ -11,8 +11,6 @@ import {
   Menu,
   X,
   LogOut,
-  User,
-  Shield,
   LogIn
 } from 'lucide-react';
 
@@ -22,50 +20,50 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
 
   const navLinks = [
-    { name: 'Home', href: '/' },
+    { name: 'Features', href: '/#features' },
     { name: 'Programs', href: '/programs' },
     { name: 'Admissions', href: '/admissions' },
     { name: 'Campus Life', href: '/#boarding' },
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#111827]/95 backdrop-blur-md border-b border-[#374151] text-white shadow-md">
+    <header className="sticky top-0 z-50 bg-[#080E0A]/85 backdrop-blur-xl border-b border-white/[0.08] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Logo */}
+        <div className="flex items-center justify-between h-20">
+          {/* Brand Logo inspired by NORVA aesthetic */}
           <Link href="/" className="flex items-center space-x-3 group">
-            <div className="w-11 h-11 relative flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 relative flex items-center justify-center group-hover:scale-105 transition-transform">
               <Image
                 src="/logo-icon.png"
                 alt="AthleteEd Logo"
-                width={48}
-                height={48}
-                className="w-11 h-11 object-contain drop-shadow-sm"
+                width={44}
+                height={44}
+                className="w-10 h-10 object-contain drop-shadow-[0_0_12px_rgba(16,185,129,0.35)]"
                 priority
               />
             </div>
             <div>
-              <span className="text-xl font-black tracking-tight text-white flex items-center gap-0.5">
-                ATHLETE<span className="text-[#FF5A1F]">ED</span>
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-0.5">
+                ATHLETE<span className="text-[#10B981]">ED</span>
               </span>
-              <span className="block text-[10px] tracking-wider uppercase text-slate-400 font-bold">
+              <span className="block text-[9px] tracking-widest uppercase text-emerald-400/90 font-bold">
                 Complete Sports Management
               </span>
             </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          {/* Desktop Floating Pill Nav (Inspired by screenshot pill bar) */}
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2 px-5 py-2 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-lg shadow-black/40">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  className={`px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-[#FF5A1F]/15 text-[#FF5A1F] font-bold border border-[#FF5A1F]/30'
-                      : 'text-slate-300 hover:text-white hover:bg-[#374151]/50'
+                      ? 'bg-white/15 text-white font-semibold shadow-sm'
+                      : 'text-zinc-300 hover:text-white hover:bg-white/[0.06]'
                   }`}
                 >
                   {link.name}
@@ -75,17 +73,17 @@ export default function Navbar() {
           </nav>
 
           {/* Action CTAs & Auth State */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="flex items-center space-x-3">
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2">
                 {/* Active Role & Portal Link */}
                 <Link
                   href="/portal"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-[#FF5A1F] hover:bg-[#E04B14] text-white transition-all shadow-md shadow-[#FF5A1F]/20"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200 transition-all shadow-md hover:scale-[1.02]"
                 >
-                  <UserCheck className="w-3.5 h-3.5 text-white" />
+                  <UserCheck className="w-3.5 h-3.5 text-zinc-950" />
                   <span className="hidden sm:inline">Portal</span>
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-black/40 text-white border border-white/20">
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-500/30">
                     {user.role}
                   </span>
                 </Link>
@@ -94,7 +92,7 @@ export default function Navbar() {
                 <button
                   onClick={logout}
                   title={`Sign out (${user.email})`}
-                  className="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold border border-[#374151] hover:bg-rose-950/40 hover:border-rose-500/50 text-slate-300 hover:text-rose-400 transition-colors flex items-center gap-1.5"
+                  className="p-2 sm:px-3 sm:py-2 rounded-full text-xs font-semibold border border-white/10 hover:bg-rose-950/40 hover:border-rose-500/50 text-zinc-300 hover:text-rose-400 transition-colors flex items-center gap-1.5"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden md:inline">Logout</span>
@@ -104,32 +102,24 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-[#374151]/50 transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors"
                 >
-                  <LogIn className="w-3.5 h-3.5 text-[#FF5A1F]" />
+                  <LogIn className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Sign In</span>
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#FF5A1F] hover:bg-[#E04B14] text-white transition-all shadow-md shadow-[#FF5A1F]/20"
+                  className="inline-flex items-center gap-1 px-5 py-2 rounded-full text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200 transition-all shadow-md hover:scale-[1.02]"
                 >
-                  <span>Register</span>
+                  <span>Apply Now</span>
                 </Link>
               </div>
             )}
 
-            <Link
-              href="/admissions"
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border border-[#374151] hover:border-[#FF5A1F] text-slate-200 hover:text-white hover:bg-[#374151]/40 transition-colors"
-            >
-              <span>Apply 2026</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#FF5A1F]" />
-            </Link>
-
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-[#374151]/50 transition-colors"
+              className="md:hidden p-2 rounded-full border border-white/10 text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Toggle Navigation Menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -139,7 +129,7 @@ export default function Navbar() {
 
         {/* Mobile Navigation Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-3 border-t border-[#374151] space-y-1 animate-in slide-in-from-top-2 duration-200">
+          <div className="md:hidden py-4 border-t border-white/10 space-y-2 animate-in slide-in-from-top-2 duration-200">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -147,10 +137,10 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-2.5 rounded-lg text-sm font-bold transition-colors ${
+                  className={`block px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'bg-[#FF5A1F]/15 text-[#FF5A1F] border border-[#FF5A1F]/30'
-                      : 'text-slate-300 hover:text-white hover:bg-[#374151]/40'
+                      ? 'bg-white/15 text-white font-bold'
+                      : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   {link.name}
@@ -158,16 +148,16 @@ export default function Navbar() {
               );
             })}
 
-            <div className="pt-2 px-4 space-y-2">
+            <div className="pt-3 px-2 space-y-2">
               {isAuthenticated && user ? (
-                <div className="flex flex-col gap-2 pt-2 border-t border-[#374151]">
-                  <div className="text-xs text-slate-400 font-medium">
+                <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
+                  <div className="text-xs text-zinc-400 font-medium px-2">
                     Signed in as <strong className="text-white uppercase">{user.name} ({user.role})</strong>
                   </div>
                   <Link
                     href="/portal"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-bold bg-[#FF5A1F] text-white"
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-3 rounded-full text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200"
                   >
                     <span>Go to {user.role.toUpperCase()} Dashboard</span>
                   </Link>
@@ -176,27 +166,27 @@ export default function Navbar() {
                       setMobileMenuOpen(false);
                       logout();
                     }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-rose-400 border border-rose-500/30 bg-rose-950/20"
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-semibold text-rose-400 border border-rose-500/30 bg-rose-950/20"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Sign Out</span>
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#374151]">
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-bold border border-[#374151] text-slate-200 bg-[#111827]"
+                    className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-semibold border border-white/15 text-zinc-200 hover:bg-white/10"
                   >
                     <span>Sign In</span>
                   </Link>
                   <Link
                     href="/signup"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-bold bg-[#FF5A1F] text-white"
+                    className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200"
                   >
-                    <span>Register</span>
+                    <span>Apply Now</span>
                   </Link>
                 </div>
               )}

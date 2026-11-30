@@ -272,7 +272,7 @@ export default function PortalPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-black tracking-wider px-2.5 py-1 rounded bg-[#111827] text-[#FF5A1F] border border-[#FF5A1F]/30 shadow-xs">
+              <span className="text-xs uppercase font-bold tracking-wider px-3 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 shadow-xs">
                 {activeRole.toUpperCase()} DASHBOARD
               </span>
               <span className="text-xs text-slate-500 font-semibold">· AthleteEd Operations Suite</span>
