@@ -70,24 +70,19 @@ export default function SignupPage() {
             />
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Create Your ATHLETE<span className="text-emerald-400">ED</span> Account
+            Create Your Account
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-zinc-400 font-normal">
-            Complete Sports Management · Unified Student-Athlete Admissions
+          <p className="mt-1 text-xs sm:text-sm text-zinc-400 font-normal">
+            Join AthleteEd to access your schedule, training telemetry, and portal.
           </p>
         </div>
 
         {/* Role Notice */}
-        <div className="flex items-start gap-3 p-4 rounded-2xl bg-[#080E0A] border border-white/10 text-zinc-300 text-xs leading-relaxed">
-          <GraduationCap className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold block uppercase tracking-wider text-[11px] text-white">
-              Default Role: Student-Athlete
-            </span>
-            <span className="text-zinc-400">
-              All new profiles are registered as Student-Athletes. Role promotions to Parent, Coach, Faculty, or Academy Admin are granted by the Academy Director via the Admin Console.
-            </span>
-          </div>
+        <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#080E0A] border border-white/10 text-zinc-300 text-xs">
+          <GraduationCap className="w-4 h-4 text-emerald-400 shrink-0" />
+          <p className="text-zinc-400 text-[11px] leading-snug">
+            New accounts default to <strong className="text-white">Student-Athlete</strong>. Coach, Parent, and Admin roles are assigned by the Academy Administrator.
+          </p>
         </div>
 
         {/* Error Alert */}

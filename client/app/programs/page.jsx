@@ -49,13 +49,13 @@ export default function ProgramsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16 text-white">
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
-          Dual-Excellence Framework
+          Dual-Excellence Model
         </span>
         <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-          Athletic Pathways & Academic Curriculums
+          Athletic Pathways & Academics
         </h1>
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
-          At AthleteEd, students do not compromise between championship sports training and college-preparatory academics. Our structured Long-Term Athletic Development (LTAD) framework operates in harmony with rigorous school milestones.
+          World-class sports development and college-preparatory academics, seamlessly balanced in one schedule.
         </p>
       </div>
 
@@ -65,22 +65,22 @@ export default function ProgramsPage() {
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
             <Trophy className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-white">Long-Term Athletic Development (LTAD)</h2>
+          <h2 className="text-xl font-bold text-white">Athletic Development (LTAD)</h2>
           <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
-            Sport-specific training delivered by certified coaches and sports scientists. Emphasizes movement mechanics, force-velocity profiling, tactical decision-making, and injury risk reduction.
+            Structured training led by certified coaches and sports scientists, focused on athletic fundamentals, tactical decision-making, and injury prevention.
           </p>
           <ul className="text-xs text-zinc-300 space-y-2 pt-2 font-normal">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Foundation Movement Skills (FMS) and speed mechanics</span>
+              <span>1:8 Coach-to-athlete ratio for personalized training</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Small squad sizes (1:8 coach-to-athlete ratio)</span>
+              <span>Speed mechanics and functional movement screening</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Tournament travel accompaniment & video telemetry</span>
+              <span>Tournament travel coaching and video analytics</span>
             </li>
           </ul>
         </div>
@@ -89,22 +89,22 @@ export default function ProgramsPage() {
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
             <BookOpen className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-white">Accredited College-Prep Academics</h2>
+          <h2 className="text-xl font-bold text-white">College-Prep Academics</h2>
           <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
-            Rigorous college-preparatory curriculum (Grades 8–12) with Honors, AP Physics, Calculus, and dual-enrollment college credits. Fully approved for NCAA collegiate eligibility.
+            Accredited curriculum (Grades 8–12) with Honors and AP courses, approved for NCAA collegiate eligibility.
           </p>
           <ul className="text-xs text-zinc-300 space-y-2 pt-2 font-normal">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>100% Conflict-free timetable with zero training overlaps</span>
+              <span>Conflict-free schedule with zero training overlaps</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Asynchronous hybrid study modules during tournament travel</span>
+              <span>Hybrid coursework during tournament travel</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Faculty-led evening tutoring & supervised study hall</span>
+              <span>Faculty-led evening tutoring and study hall</span>
             </li>
           </ul>
         </div>

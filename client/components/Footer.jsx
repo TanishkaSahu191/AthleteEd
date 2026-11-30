@@ -25,11 +25,11 @@ export default function Footer() {
               </div>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed font-normal">
-              The premier hybrid residential academy uniting world-class Olympic coaching with accredited academic curricula.
+              Premier sports academy uniting elite athletic training with accredited college-prep academics.
             </p>
             <div className="flex items-center gap-2 text-xs text-zinc-300 font-semibold">
               <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-              <span>Accredited Academic Boarding Institution</span>
+              <span>Accredited Boarding & Athletic Institution</span>
             </div>
           </div>
 

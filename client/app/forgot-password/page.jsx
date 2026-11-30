@@ -58,10 +58,10 @@ export default function ForgotPasswordPage() {
             />
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Reset Password · ATHLETE<span className="text-emerald-400">ED</span>
+            Reset Password
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-zinc-400 font-normal">
-            Complete Sports Management · Enter your registered email to receive recovery instructions.
+          <p className="mt-1 text-xs sm:text-sm text-zinc-400 font-normal">
+            Enter your registered email to receive password recovery instructions.
           </p>
         </div>
 

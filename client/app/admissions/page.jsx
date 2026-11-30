@@ -82,28 +82,28 @@ export default function AdmissionsPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-slate-900">
       {/* Title */}
       <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold mb-3 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-blue-700" />
-          <span>Official Admissions Portal 2026-2027</span>
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold mb-3 shadow-xs">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+          <span>Admissions 2026–2027</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-blue-950">Student-Athlete Application</h1>
+        <h1 className="text-3xl sm:text-4xl font-black text-slate-900">Student-Athlete Application</h1>
         <p className="text-sm text-slate-600 mt-2 font-medium">
-          Step-by-step admissions dossier for academic boarding and elite sports training.
+          Apply online in four simple steps to schedule your on-campus assessment trial.
         </p>
       </div>
 
       {/* If already submitted */}
       {submittedApp ? (
-        <div className="bg-white border border-blue-200 rounded-2xl p-8 sm:p-10 shadow-lg text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-blue-50 border border-blue-200 text-blue-900 flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-8 h-8 text-blue-700" />
+        <div className="bg-white border border-emerald-200 rounded-2xl p-8 sm:p-10 shadow-lg text-center space-y-6">
+          <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8 text-emerald-700" />
           </div>
 
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-wider font-black text-blue-900">Application Received</span>
+            <span className="text-xs uppercase tracking-wider font-black text-emerald-800">Application Received</span>
             <h2 className="text-2xl font-black text-slate-900">Congratulations, {submittedApp.studentName}!</h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto font-medium">
-              Your application dossier has been securely recorded. The admissions committee and coaching staff have begun reviewing your profile.
+              Your application has been received. Our coaching and admissions team will review your profile and contact you within 48 hours.
             </p>
           </div>
 
