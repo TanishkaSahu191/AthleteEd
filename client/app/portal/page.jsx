@@ -12,6 +12,7 @@ import BoardingNutrition from '../../components/BoardingNutrition';
 import AdminConsole from '../../components/AdminConsole';
 import NewStudentProgressHub from '../../components/NewStudentProgressHub';
 import AthleteTrackingDashboard from '../../components/AthleteTrackingDashboard';
+import CoachDashboard from '../../components/CoachDashboard';
 import {
   getApplications,
   getTimetable,
@@ -47,7 +48,8 @@ import {
 
 export default function PortalPage() {
   const { user, logout } = useAuth();
-  const activeRole = user?.role || 'student';
+  const [roleOverride, setRoleOverride] = useState(null);
+  const activeRole = roleOverride || user?.role || 'student';
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -272,16 +274,49 @@ export default function PortalPage() {
         {/* Role View Header with Live User Session */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs uppercase font-bold tracking-wider px-3 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 shadow-xs">
                 {activeRole.toUpperCase()} DASHBOARD
               </span>
               <span className="text-xs text-slate-500 font-semibold">· AthleteEd Operations Suite</span>
+
+              {/* Instant Role Preview Switcher for Development & Review */}
+              <div className="flex items-center gap-1 ml-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-400 px-1.5 uppercase">Preview Role:</span>
+                {[
+                  { id: 'coach', label: 'Coach' },
+                  { id: 'student', label: 'Student' },
+                  { id: 'parent', label: 'Parent' },
+                  { id: 'admin', label: 'Admin' },
+                  { id: 'medical', label: 'Medical' }
+                ].map(r => (
+                  <button
+                    key={r.id}
+                    onClick={() => setRoleOverride(r.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                      activeRole === r.id
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+                {roleOverride && (
+                  <button
+                    onClick={() => setRoleOverride(null)}
+                    title="Reset to logged-in user role"
+                    className="text-[10px] text-rose-500 hover:text-rose-700 px-1.5 font-bold"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-blue-950 mt-1">
               {activeRole === 'admin' && 'Academy Administration & Admissions Pipeline'}
               {activeRole === 'medical' && 'Sports Medicine Clinic & Physio Command'}
-              {activeRole === 'coach' && 'Head Coach Coaching Console: Tennis Academy'}
+              {activeRole === 'coach' && 'Elite Coach Command Portal & Performance Management'}
               {activeRole === 'parent' && `Parent 360° Portal: ${user?.name || 'Parent Guardian'}${parentData?.student ? ` (Child: ${parentData.student.name})` : ' (Pending Student Link)'}`}
               {activeRole === 'student' && `Student-Athlete Unified Hub: ${user?.name || 'Student-Athlete'} (Dossier: ${user?.studentId || user?.uid || 'Pending Placement'})`}
               {activeRole === 'teacher' && 'Academic Faculty & Curriculum Portal'}
@@ -601,90 +636,8 @@ export default function PortalPage() {
             </div>
           )}
 
-          {/* Squad Roster */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
-              <div>
-                <h3 className="text-lg font-black text-blue-950">Tennis Elite U-16 Squad Roster</h3>
-                <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                  Coach David Miller · High-Performance Clay & Hard Courts
-                </p>
-              </div>
-              <button className="px-3.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs shadow-xs">
-                Log Squad Session Attendance
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Leo Jenkins Card (Reacts directly to Physio) */}
-              <div className={`p-4 rounded-xl border text-xs space-y-2 transition-all ${
-                isMedicalAlertActive
-                  ? 'bg-amber-50/60 border-amber-300 ring-2 ring-amber-400/20 shadow-xs'
-                  : 'bg-slate-50 border-slate-200'
-              }`}>
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-slate-900 text-sm">{athleteHealth.studentName}</span>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                    isMedicalAlertActive
-                      ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse'
-                      : 'bg-blue-100 text-blue-900 border-blue-200'
-                  }`}>
-                    {athleteHealth.clearanceStatus}
-                  </span>
-                </div>
-                <div className="text-slate-600 font-medium">UTR: 10.4 · Single Hand Backhand</div>
-                <div className={`text-[11px] font-medium p-2 rounded-lg border ${
-                  isMedicalAlertActive
-                    ? 'bg-white border-amber-200 text-amber-950'
-                    : 'bg-white border-slate-200 text-slate-700'
-                }`}>
-                  <strong>Physio Directive:</strong> {athleteHealth.restrictions}
-                </div>
-                <div className="text-[10px] text-slate-400 font-mono">
-                  Attending: {athleteHealth.attendingPhysio}
-                </div>
-              </div>
-
-              {/* Alexei Romanov */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-slate-900 text-sm">Alexei Romanov</span>
-                  <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-200 text-[10px] font-bold">
-                    Cleared
-                  </span>
-                </div>
-                <div className="text-slate-600 font-medium">UTR: 10.8 · Power Baseliner</div>
-                <div className="text-slate-700 text-[11px] font-medium p-2 rounded-lg bg-white border border-slate-200">
-                  <strong>Target:</strong> Improve second serve kick bounce above 1.8m.
-                </div>
-                <div className="text-[10px] text-slate-400 font-mono">
-                  Full Training Clearance
-                </div>
-              </div>
-
-              {/* Mateo Gomez */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-slate-900 text-sm">Mateo Gomez</span>
-                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold">
-                    Conditional Load
-                  </span>
-                </div>
-                <div className="text-slate-600 font-medium">UTR: 9.9 · Serve & Volley</div>
-                <div className="text-amber-900 text-[11px] font-medium p-2 rounded-lg bg-white border border-amber-200">
-                  <strong>Medical restriction:</strong> 45-minute limit on hardcourt impacts (shin splints).
-                </div>
-                <div className="text-[10px] text-slate-400 font-mono">
-                  Attending: Dr. Maya Lin, PT
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Coach Live Sports Science & GPS Telemetry Feed */}
-          <AthleteTrackingDashboard currentUser={user} />
-
-          <TimetableCalendar entries={timetableData.entries} conflictsDetected={false} />
+          {/* Elite Sports Performance Management Coach Dashboard */}
+          <CoachDashboard user={user} />
         </div>
       )}
 

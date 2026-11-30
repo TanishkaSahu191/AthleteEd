@@ -28,6 +28,8 @@ export default function LoginPage() {
       if (res && res.user) {
         if (res.user.role === 'admin') {
           router.push('/portal?tab=admissions');
+        } else if (res.user.role === 'coach') {
+          router.push('/portal');
         } else if (res.user.role === 'parent') {
           router.push('/portal?tab=timetable');
         } else {
@@ -168,7 +170,7 @@ export default function LoginPage() {
             <span className="text-[10px] text-zinc-400 font-medium">Click to fill</span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               type="button"
               onClick={() => fillQuickCredentials('admin@athleteed.com', 'Admin@123456')}
@@ -176,6 +178,15 @@ export default function LoginPage() {
             >
               <div className="text-[11px] font-bold text-white">Admin</div>
               <div className="text-[9px] text-emerald-400 truncate font-mono">admin@...</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fillQuickCredentials('coach@athleteed.com', 'Admin@123456')}
+              className="text-left p-2.5 rounded-2xl border border-white/10 bg-[#080E0A] hover:border-emerald-500/50 transition-colors"
+            >
+              <div className="text-[11px] font-bold text-white">Coach</div>
+              <div className="text-[9px] text-[#FF5A1F] truncate font-mono">coach@...</div>
             </button>
 
             <button
