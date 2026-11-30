@@ -8,16 +8,34 @@ const getChildOverview = (req, res) => {
 
   if (req.user) {
     if (req.user.role === 'parent' || req.user.role === 'student') {
-      targetStudentId = req.user.studentId || 'stu_101';
+      targetStudentId = req.user.studentId || null;
     }
   }
 
-  // Fallback to demo primary student if not specified
+  // Only fallback to demo student for admin preview or unauthenticated demo requests
   if (!targetStudentId) {
-    targetStudentId = 'stu_101';
+    if (req.user?.role === 'admin' || !req.user) {
+      targetStudentId = 'stu_101';
+    } else {
+      // For registered students or parents without an assigned student dossier:
+      return res.status(200).json({
+        success: true,
+        student: null,
+        fees: [],
+        leaveRequests: []
+      });
+    }
   }
 
-  const student = students.find(s => s.id === targetStudentId || s.admissionNo === targetStudentId) || students[0];
+  const student = students.find(s => s.id === targetStudentId || s.admissionNo === targetStudentId);
+  if (!student) {
+    return res.status(200).json({
+      success: true,
+      student: null,
+      fees: [],
+      leaveRequests: []
+    });
+  }
 
   const studentFees = fees.filter(f => f.studentId === student.id);
   const studentLeave = leaveRequests.filter(l => l.studentId === student.id);

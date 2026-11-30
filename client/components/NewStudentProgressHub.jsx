@@ -30,23 +30,23 @@ export default function NewStudentProgressHub({ user }) {
   // Real progress state
   const [progressData, setProgressData] = useState({
     sport: user?.sport || 'General Athletic Intake',
-    squad: 'Development Intake Squad',
+    squad: user?.squad || 'Not Assigned / Pending Placement',
     stage: 'Onboarding & Baseline Intake',
     sprintSpeed: null, // e.g. "4.82s (40m)"
     vo2Max: null, // e.g. "54.2 mL/kg/min"
     verticalJump: null, // e.g. "26.5 inches"
     fmsScore: null, // e.g. "17 / 21"
     trainingHours: 0,
-    coachNotes: 'Welcome to AthleteEd! Your baseline physical evaluation is scheduled with the athletic performance team.',
-    physioStatus: 'Awaiting Pre-Participation Intake with Dr. Maya Lin, PT',
+    coachNotes: 'No coaching evaluation on file. Baseline assessment required.',
+    physioStatus: 'Pre-Participation Medical Screening Pending',
     passes: [],
-    academicStatus: 'Course Enrollment In Progress (Grade 10 STEM & Honors)',
+    academicStatus: 'Pending Subject Selection & Advisor Assignment',
     milestones: [
       { id: 1, title: 'Admissions Dossier & Account Verification', status: 'Completed', date: 'Verified' },
-      { id: 2, title: 'Pre-Participation Medical Screening', status: 'Pending Intake', date: 'Awaiting Appointment' },
-      { id: 3, title: 'Foundation Movement & Speed Baseline (FMS)', status: 'In Progress', date: 'This Week' },
-      { id: 4, title: 'Academic Placement & Subject Selection', status: 'Under Review', date: 'In Progress' },
-      { id: 5, title: 'Squad Assignment & Live Conflict-Free Timetable', status: 'Pending Trials', date: 'Pending Step 3' },
+      { id: 2, title: 'Pre-Participation Medical Screening', status: 'Pending', date: 'Awaiting Intake' },
+      { id: 3, title: 'Foundation Movement & Speed Baseline (FMS)', status: 'Pending', date: 'Awaiting Testing' },
+      { id: 4, title: 'Academic Placement & Subject Selection', status: 'Pending', date: 'Awaiting Advisory' },
+      { id: 5, title: 'Squad Assignment & Live Conflict-Free Timetable', status: 'Pending', date: 'Awaiting Placement' },
     ]
   });
 
@@ -198,10 +198,10 @@ export default function NewStudentProgressHub({ user }) {
         {/* Card 1: Schedule Status */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
           <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Academic & Training Rhythm</span>
-          <div className="text-base font-black text-blue-950 mt-1">Orientation & Intake Phase</div>
-          <div className="text-xs text-blue-700 font-semibold flex items-center gap-1">
+          <div className="text-base font-black text-blue-950 mt-1">Pending Timetable Matrix</div>
+          <div className="text-xs text-slate-500 font-semibold flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
-            <span>Timetable Formulating (0 Overlaps)</span>
+            <span>0 Scheduled Sessions (No Overlaps)</span>
           </div>
         </div>
 
@@ -219,10 +219,10 @@ export default function NewStudentProgressHub({ user }) {
         {/* Card 3: Physio & Medical Intake */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
           <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Sports Medicine Status</span>
-          <div className="text-base font-black text-blue-950 mt-1">Pre-Screening Required</div>
+          <div className="text-base font-black text-blue-950 mt-1">Screening Required</div>
           <div className="text-xs text-amber-700 font-semibold flex items-center gap-1">
             <HeartPulse className="w-3.5 h-3.5" />
-            <span>Awaiting Dr. Maya Lin, PT Intake</span>
+            <span>{progressData.physioStatus}</span>
           </div>
         </div>
 
@@ -248,7 +248,7 @@ export default function NewStudentProgressHub({ user }) {
             </p>
           </div>
           <span className="text-xs font-mono font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200">
-            Intake Step: 2 of 5
+            Intake Step: {progressData.milestones.filter(m => m.status === 'Completed').length} of 5 Completed
           </span>
         </div>
 
@@ -367,60 +367,26 @@ export default function NewStudentProgressHub({ user }) {
         </div>
       </div>
 
-      {/* 5. Orientation Week Intake Schedule Preview */}
+      {/* 5. Timetable & Daily Schedule */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
-            <h3 className="text-base font-black text-blue-950">Orientation & Intake Week Schedule</h3>
+            <h3 className="text-base font-black text-blue-950">Active Timetable & Daily Schedule</h3>
             <p className="text-xs text-slate-500 font-medium">
-              Schedule during campus induction before official conflict-free timetable matrix begins.
+              Conflict-free schedule combining accredited academics and sports-science training.
             </p>
           </div>
-          <span className="text-xs font-semibold text-slate-500">
-            Campus Induction Week
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            0 Sessions Scheduled
           </span>
         </div>
 
-        <div className="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-          <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-bold text-slate-900">08:30 AM · Campus & High-Performance Center Tour</div>
-              <div className="text-slate-500 text-[11px]">Olympus Hall, Fieldhouse, and Science Pavilion</div>
-            </div>
-            <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold self-start sm:self-auto">
-              Orientation
-            </span>
-          </div>
-
-          <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-bold text-slate-900">10:30 AM · Clinical Pre-Participation Health Intake</div>
-              <div className="text-slate-500 text-[11px]">Sports Medicine Clinic with Dr. Maya Lin, PT</div>
-            </div>
-            <span className="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold self-start sm:self-auto">
-              Mandatory Medical
-            </span>
-          </div>
-
-          <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-bold text-slate-900">02:00 PM · Foundation Movement (FMS) Baseline Testing</div>
-              <div className="text-slate-500 text-[11px]">S&C Complex with Performance Coaching Staff</div>
-            </div>
-            <span className="px-2.5 py-1 rounded bg-blue-100 text-blue-900 font-semibold self-start sm:self-auto">
-              Athletic Baseline
-            </span>
-          </div>
-
-          <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-bold text-slate-900">04:30 PM · Academic Advising & Timetable Formulation</div>
-              <div className="text-slate-500 text-[11px]">STEM Center with Dr. Elena Rostova</div>
-            </div>
-            <span className="px-2.5 py-1 rounded bg-purple-100 text-purple-900 font-semibold self-start sm:self-auto">
-              Academic Placement
-            </span>
-          </div>
+        <div className="py-10 px-4 text-center border-2 border-dashed border-slate-200 rounded-xl space-y-2">
+          <Calendar className="w-8 h-8 text-slate-400 mx-auto" />
+          <div className="text-sm font-bold text-slate-800">No Scheduled Classes or Training Drills</div>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Your personalized timetable will populate dynamically as academic curriculum courses and sports squad placements are officially confirmed.
+          </p>
         </div>
       </div>
 

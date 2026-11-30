@@ -344,52 +344,13 @@ export async function updateAthleteClearance(studentId, clearanceData) {
 // Parent API
 export async function getParentOverview() {
   const result = await fetchAPI('/parent/child-overview');
-  if (result && result.student) return result;
+  if (result) return result;
 
   return {
     success: true,
-    student: {
-      name: "Leo Jenkins",
-      admissionNo: "AE-2026-088",
-      gradeLevel: "Grade 10",
-      sport: "Tennis",
-      squad: "Elite U-16 Squad",
-      coach: "Coach David Miller",
-      roomNo: "Olympus Hall 204-B",
-      academicGPA: "3.85 / 4.0",
-      attendanceRate: 97.4,
-      fitnessClearance: "Cleared - Full Training",
-      injuryNotes: "Mild right ankle strain (fully resolved)"
-    },
-    fees: [
-      {
-        id: "inv_2026_01",
-        invoiceNo: "INV-AE-2026-088-T2",
-        title: "Term 2 Tuition & Sports Coaching Package",
-        amount: 6500,
-        currency: "USD",
-        dueDate: "2026-12-01",
-        status: "Pending",
-        breakdown: [
-          { item: "Accredited Academic Tuition (Term 2)", amount: 3200 },
-          { item: "Elite Tennis High-Performance Coaching", amount: 2100 },
-          { item: "Residential Boarding & Chef Nutrition Plan", amount: 1000 },
-          { item: "Physiotherapy & Tournament Recovery Access", amount: 200 }
-        ]
-      }
-    ],
-    leaveRequests: [
-      {
-        id: "lvr_502",
-        type: "Tournament Travel Leave",
-        fromDate: "2026-11-27T06:00",
-        toDate: "2026-11-29T22:00",
-        destination: "USTA National Campus, Orlando, FL",
-        reason: "ITF Grade 4 Junior Invitational Tennis Championship",
-        parentApprovalStatus: "Pending",
-        wardenApprovalStatus: "Pending"
-      }
-    ]
+    student: null,
+    fees: [],
+    leaveRequests: []
   };
 }
 

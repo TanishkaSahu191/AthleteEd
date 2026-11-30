@@ -55,18 +55,18 @@ export default function PortalPage() {
   const [timetableData, setTimetableData] = useState({ entries: [], conflictsDetected: false });
   const [parentData, setParentData] = useState(null);
 
-  // Medical Alert Chain State (US-08: Dr. Maya Lin -> Coach David Miller -> Parent Sarah Jenkins)
+  // Medical Alert Chain State (US-08: Physio -> Coach -> Parent)
   const [athleteHealth, setAthleteHealth] = useState({
-    studentId: 'stu_101',
-    studentName: 'Leo Jenkins',
-    sport: 'Tennis (Elite U-16 Squad)',
-    clearanceStatus: 'Cleared - Full Training', // 'Cleared - Full Training' | 'Modified Load: Conditional Clearance' | 'Restricted / Medical Bench'
-    diagnosis: 'Right ankle strain (rehabilitated)',
-    restrictions: 'None. Cleared for 100% competition training volume.',
+    studentId: user?.studentId || null,
+    studentName: user?.name || 'Student-Athlete',
+    sport: user?.sport || 'General Athletic Intake',
+    clearanceStatus: 'Pending Intake Assessment',
+    diagnosis: 'No clinical diagnosis on file',
+    restrictions: 'Awaiting pre-participation screening',
     cryotherapyRequired: false,
-    maxDailyTrainingMinutes: 180,
-    attendingPhysio: 'Dr. Maya Lin, PT',
-    lastEvaluated: '2026-11-14T09:30:00Z',
+    maxDailyTrainingMinutes: 0,
+    attendingPhysio: 'Unassigned',
+    lastEvaluated: new Date().toISOString(),
     alertHistory: []
   });
 
@@ -85,19 +85,19 @@ export default function PortalPage() {
 
   const handleOpenGatePass = (req = null) => {
     setSelectedPassData({
-      passId: req ? `PASS-AE-2026-${req.id}` : 'PASS-AE-2026-088-USTA',
-      studentName: 'Leo Jenkins',
-      admissionNo: 'AE-2026-088',
-      gradeLevel: 'Grade 10',
-      dormRoom: 'Olympus Hall 204-B',
-      type: req ? req.type : 'Tournament Travel Leave',
-      destination: req ? req.destination : 'USTA National Campus, Orlando, FL',
-      reason: req ? req.reason : 'ITF Grade 4 Junior Invitational Tennis Championship',
-      departureTime: req?.fromDate ? new Date(req.fromDate).toLocaleString() : 'Nov 27, 2026 · 06:00 AM',
-      curfewDeadline: req?.toDate ? new Date(req.toDate).toLocaleString() : 'Nov 29, 2026 · 22:00 PM',
-      parentSignoff: 'Sarah Jenkins (Verified Parent)',
+      passId: req ? `PASS-AE-2026-${req.id}` : `PASS-${user?.uid ? user.uid.slice(-4) : 'NEW'}`,
+      studentName: user?.name || 'Student-Athlete',
+      admissionNo: user?.studentId || user?.uid || 'AE-PENDING',
+      gradeLevel: user?.gradeLevel || 'Pending Academic Assignment',
+      dormRoom: 'Awaiting Dorm Allocation',
+      type: req ? req.type : 'Campus Outing Pass',
+      destination: req ? req.destination : 'City Center / Family Home',
+      reason: req ? req.reason : 'Scheduled Outing',
+      departureTime: req?.fromDate ? new Date(req.fromDate).toLocaleString() : new Date().toLocaleString(),
+      curfewDeadline: req?.toDate ? new Date(req.toDate).toLocaleString() : '20:00 PM',
+      parentSignoff: 'Pending Parent Sign-off',
       wardenSignoff: 'Arthur Pendelton (Olympus Head Warden)',
-      status: 'AUTHORIZED FOR DEPARTURE'
+      status: 'PENDING VERIFICATION'
     });
     setGatePassModalOpen(true);
   };
@@ -125,11 +125,28 @@ export default function PortalPage() {
         setParentData(parent);
 
         if (medRecords && medRecords.length > 0) {
-          const leoRecord = medRecords.find(r => r.studentId === 'stu_101') || medRecords[0];
-          setAthleteHealth(prev => ({
-            ...prev,
-            ...leoRecord
-          }));
+          const targetId = user?.studentId;
+          const matchRecord = targetId ? medRecords.find(r => r.studentId === targetId) : null;
+          if (matchRecord) {
+            setAthleteHealth(matchRecord);
+          } else if (user?.role === 'admin' || user?.role === 'medical' || user?.role === 'coach') {
+            const defaultRecord = medRecords.find(r => r.studentId === 'stu_101') || medRecords[0];
+            if (defaultRecord) setAthleteHealth(defaultRecord);
+          } else {
+            setAthleteHealth({
+              studentId: user?.studentId || user?.uid || null,
+              studentName: user?.name || 'Student-Athlete',
+              sport: user?.sport || 'General Athletic Intake',
+              clearanceStatus: 'Pending Intake Assessment',
+              diagnosis: 'No clinical diagnosis on file',
+              restrictions: 'Awaiting pre-participation screening',
+              cryotherapyRequired: false,
+              maxDailyTrainingMinutes: 0,
+              attendingPhysio: 'Unassigned',
+              lastEvaluated: new Date().toISOString(),
+              alertHistory: []
+            });
+          }
         }
       } catch (err) {
         console.error(err);
@@ -264,8 +281,8 @@ export default function PortalPage() {
               {activeRole === 'admin' && 'Academy Administration & Admissions Pipeline'}
               {activeRole === 'medical' && 'Sports Medicine Clinic & Physio Command'}
               {activeRole === 'coach' && 'Head Coach Coaching Console: Tennis Academy'}
-              {activeRole === 'parent' && `Parent 360° Portal: ${user?.name || 'Sarah Jenkins'} (Child: ${parentData?.student?.name || 'Leo Jenkins'})`}
-              {activeRole === 'student' && `Student-Athlete Unified Hub: ${user?.name || 'Leo Jenkins'} (Dossier: ${user?.uid || 'AE-2026-088'})`}
+              {activeRole === 'parent' && `Parent 360° Portal: ${user?.name || 'Parent Guardian'}${parentData?.student ? ` (Child: ${parentData.student.name})` : ' (Pending Student Link)'}`}
+              {activeRole === 'student' && `Student-Athlete Unified Hub: ${user?.name || 'Student-Athlete'} (Dossier: ${user?.studentId || user?.uid || 'Pending Placement'})`}
               {activeRole === 'teacher' && 'Academic Faculty & Curriculum Portal'}
             </h1>
           </div>
@@ -676,10 +693,28 @@ export default function PortalPage() {
       {/* ========================================================
           ROLE 4: PARENT PORTAL (Receives Medical Alert US-08)
           ======================================================== */}
-      {activeRole === 'parent' && parentData && (
+      {activeRole === 'parent' && (
         <div className="space-y-8">
-          {/* Child 360 Overview Header Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+          {!parentData?.student ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 sm:p-12 text-center space-y-4 shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 flex items-center justify-center mx-auto">
+                <Users className="w-8 h-8 text-blue-800" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-xl font-black text-blue-950">Student-Athlete Dossier Pending Linking</h2>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  Your parent account is approved and verified. Once academy administration links your enrolled student-athlete, your child's academic gradebook, sports medicine directives, hostel gate passes, and tuition statements will be visible here.
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>Parent Identity Verified · Scoped Access Ready</span>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Child 360 Overview Header Card */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
               <div className="w-16 h-16 rounded-2xl bg-blue-900 flex items-center justify-center text-white text-2xl font-black shadow-md shadow-blue-950/20">
                 LJ
@@ -929,12 +964,14 @@ export default function PortalPage() {
           </div>
 
           {/* Chef Julian Ross Boarding Nutrition & Daily Meals Plan */}
-          <BoardingNutrition studentName="Leo Jenkins" />
+          <BoardingNutrition studentName={parentData.student.name} />
 
           {/* Child Timetable */}
           <TimetableCalendar entries={timetableData.entries} conflictsDetected={false} />
-        </div>
+        </>
       )}
+    </div>
+  )}
 
       {/* ========================================================
           ROLE 5: STUDENT-ATHLETE HUB

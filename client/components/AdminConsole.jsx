@@ -1306,9 +1306,11 @@ export default function AdminConsole({
                             {u.role === 'student' || u.role === 'parent' ? (
                               <div className="space-y-1">
                                 <span className="inline-block text-[11px] font-semibold text-slate-800 font-mono bg-slate-100 px-2 py-0.5 rounded">
-                                  {u.studentId ? `Student ID: ${u.studentId}` : 'Leo Jenkins (stu_101)'}
+                                  {u.studentId ? `Student ID: ${u.studentId}` : 'Unassigned / Pending Placement'}
                                 </span>
-                                <div className="text-[10px] text-slate-400">Scoped to this dossier</div>
+                                <div className="text-[10px] text-slate-400">
+                                  {u.studentId ? 'Scoped to this dossier' : 'Pending student linking'}
+                                </div>
                               </div>
                             ) : (
                               <span className="text-[11px] text-slate-400 italic">Faculty / Academy Wide</span>
@@ -1340,7 +1342,7 @@ export default function AdminConsole({
                               {isPending && (
                                 <>
                                   <button
-                                    onClick={() => handleApprovalChange(u.id || u.uid, 'approved', 'active', u.studentId || 'stu_101')}
+                                    onClick={() => handleApprovalChange(u.id || u.uid, 'approved', 'active', u.studentId || null)}
                                     className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition-colors shadow-xs flex items-center gap-1"
                                     title="Grant Dashboard Access"
                                   >
