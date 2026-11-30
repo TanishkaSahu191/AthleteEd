@@ -6,11 +6,11 @@ import Sports3DCanvas from '../components/Sports3DCanvas';
 import { AuthProvider } from '../context/AuthContext';
 
 export const metadata = {
-  title: 'AthleteEd | Sports Academy & Academic Boarding School',
-  description: 'Where elite athletic coaching coexists seamlessly with accredited academic excellence. Live operations platform for student-athletes, coaches, parents, and faculty.',
+  title: 'AthleteEd | Complete Sports Management',
+  description: 'Complete Sports Management uniting elite athletic development with accredited academic curricula. Unified operations for student-athletes, coaches, parents, and faculty.',
   icons: {
-    icon: '/logo.png',
-    apple: '/logo.png',
+    icon: '/logo-icon.png',
+    apple: '/logo-icon.png',
   },
 };
 

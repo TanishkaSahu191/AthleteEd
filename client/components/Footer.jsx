@@ -10,16 +10,19 @@ export default function Footer() {
           {/* Brand info */}
           <div className="md:col-span-1 space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-md">
                 <Image
-                  src="/logo.png"
+                  src="/logo-icon.png"
                   alt="AthleteEd Logo"
                   width={36}
                   height={36}
                   className="w-full h-full object-contain"
                 />
               </div>
-              <span className="text-xl font-black text-white tracking-tight">Athlete<span className="text-blue-400">Ed</span></span>
+              <div>
+                <span className="text-xl font-black text-white tracking-tight">ATHLETE<span className="text-emerald-400">ED</span></span>
+                <span className="block text-[10px] text-emerald-300 font-bold tracking-wider uppercase">Complete Sports Management</span>
+              </div>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed font-medium">
               The premier hybrid residential academy uniting world-class Olympic coaching with accredited academic curricula.

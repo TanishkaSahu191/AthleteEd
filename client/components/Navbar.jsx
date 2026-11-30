@@ -36,7 +36,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center space-x-3 group">
             <div className="w-11 h-11 relative flex items-center justify-center group-hover:scale-105 transition-transform">
               <Image
-                src="/logo.png"
+                src="/logo-icon.png"
                 alt="AthleteEd Logo"
                 width={48}
                 height={48}
@@ -45,11 +45,11 @@ export default function Navbar() {
               />
             </div>
             <div>
-              <span className="text-xl font-black tracking-tight text-blue-950 flex items-center gap-1">
-                Athlete<span className="text-blue-700">Ed</span>
+              <span className="text-xl font-black tracking-tight text-blue-950 flex items-center gap-0.5">
+                ATHLETE<span className="text-emerald-600">ED</span>
               </span>
               <span className="block text-[10px] tracking-wider uppercase text-slate-500 font-bold">
-                Sports Academy & Boarding
+                Complete Sports Management
               </span>
             </div>
           </Link>

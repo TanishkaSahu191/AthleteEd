@@ -68,21 +68,21 @@ export default function SignUpPage() {
       <div className="max-w-md w-full space-y-7 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50">
         {/* Brand Header */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-900/10 mb-4 border border-blue-900/20">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 mb-4 border border-emerald-200 shadow-xs">
             <Image
-              src="/logo.png"
+              src="/logo-icon.png"
               alt="AthleteEd Logo"
-              width={40}
-              height={40}
-              className="w-10 h-10 object-contain drop-shadow-sm"
+              width={48}
+              height={48}
+              className="w-12 h-12 object-contain drop-shadow-sm"
               priority
             />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-blue-950 tracking-tight">
-            Athlete<span className="text-blue-700">Ed</span> Registration
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Create Your ATHLETE<span className="text-emerald-600">ED</span> Account
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-slate-500 font-medium">
-            Register your student-athlete dossier to access academy schedules, academic grading, and training telemetry.
+            Complete Sports Management · Unified Student-Athlete Admissions
           </p>
         </div>
 
