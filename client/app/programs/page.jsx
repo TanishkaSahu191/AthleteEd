@@ -10,7 +10,7 @@ export default function ProgramsPage() {
       facilities: '12 Clay Courts, 8 Hard Courts, Indoor Arena',
       trainingHours: '22 hrs / week',
       pathway: 'ITF Juniors, UTR, NCAA Division I, ATP/WTA Tour',
-      image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=800&auto=format&fit=crop&q=80',
+      image: '/images/tennis.jpg',
       features: [
         'High-speed video biomechanics (PlaySight)',
         'Customized racket stringing & equipment lab',
@@ -23,7 +23,7 @@ export default function ProgramsPage() {
       facilities: '3 FIFA Quality Pro Turf pitches, 2 Natural Grass',
       trainingHours: '20 hrs / week',
       pathway: 'MLS Next, European Academy Showcases, NCAA',
-      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80',
+      image: '/images/football.jpg',
       features: [
         'GPS load monitoring (Catapult sports tracking)',
         'Positional tactical analysis & set-piece mastery',
@@ -36,7 +36,7 @@ export default function ProgramsPage() {
       facilities: '4 NCAA Regulation Hardwood Courts',
       trainingHours: '20 hrs / week',
       pathway: 'Nike EYBL Circuit, National Prep Championship, NCAA D1',
-      image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&auto=format&fit=crop&q=80',
+      image: '/images/basketball.jpg',
       features: [
         'Dr. Dish shooting machines with real-time arc analytics',
         'Plyometric vertical jump enhancement program',

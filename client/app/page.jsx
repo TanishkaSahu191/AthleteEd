@@ -37,7 +37,7 @@ export default function HomePage() {
       icon: Activity,
       badge: 'Championship Track',
       stats: '48 Resident Athletes · 14 National Titles',
-      image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=800&auto=format&fit=crop&q=80'
+      image: '/images/tennis.jpg'
     },
     {
       title: 'Elite Football (Soccer)',
@@ -46,7 +46,7 @@ export default function HomePage() {
       icon: ShieldCheck,
       badge: 'Pro Scout Network',
       stats: '52 Resident Athletes · 6 Pro Signings',
-      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&auto=format&fit=crop&q=80'
+      image: '/images/football.jpg'
     },
     {
       title: 'Basketball Prep',
@@ -55,7 +55,7 @@ export default function HomePage() {
       icon: Zap,
       badge: 'NCAA Division I Track',
       stats: '36 Resident Athletes · 100% College Placed',
-      image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&auto=format&fit=crop&q=80'
+      image: '/images/basketball.jpg'
     },
     {
       title: 'Olympic Swimming',
@@ -64,7 +64,7 @@ export default function HomePage() {
       icon: Compass,
       badge: 'National Qualifying',
       stats: '28 Resident Athletes · 3 Olympic Trials',
-      image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&auto=format&fit=crop&q=80'
+      image: '/images/swimming.jpg'
     },
     {
       title: 'Track & Field Athletics',
@@ -73,7 +73,7 @@ export default function HomePage() {
       icon: TrendingUp,
       badge: 'Peak Velocity',
       stats: '24 Resident Athletes · 8 State Records',
-      image: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800&auto=format&fit=crop&q=80'
+      image: '/images/athletics.jpg'
     },
     {
       title: 'Golf Performance',
@@ -82,7 +82,7 @@ export default function HomePage() {
       icon: Target,
       badge: 'Junior Tour Track',
       stats: '16 Resident Athletes · AJGA Exemptions',
-      image: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=800&auto=format&fit=crop&q=80'
+      image: '/images/golf.jpg'
     }
   ];
 
@@ -423,7 +423,7 @@ export default function HomePage() {
               {/* Reference Campus Image Thumbnail Card */}
               <div className="relative h-48 w-full rounded-2xl overflow-hidden shadow-md border border-slate-200">
                 <Image
-                  src="https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80"
+                  src="/images/campus.jpg"
                   alt="Olympus Campus Grounds"
                   fill
                   className="object-cover"
