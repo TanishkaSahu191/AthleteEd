@@ -10,6 +10,7 @@ import DigitalGatePassModal from '../../components/DigitalGatePassModal';
 import CourtHeatmap from '../../components/CourtHeatmap';
 import BoardingNutrition from '../../components/BoardingNutrition';
 import AdminConsole from '../../components/AdminConsole';
+import AdminDashboard from '../../components/AdminDashboard';
 import NewStudentProgressHub from '../../components/NewStudentProgressHub';
 import AthleteTrackingDashboard from '../../components/AthleteTrackingDashboard';
 import CoachDashboard from '../../components/CoachDashboard';
@@ -340,14 +341,10 @@ export default function PortalPage() {
         </div>
 
       {/* ========================================================
-          ROLE 1: ENTERPRISE ADMIN CONSOLE
+          ROLE 1: ACADEMY ADMINISTRATION COMMAND DASHBOARD
           ======================================================== */}
       {activeRole === 'admin' && (
-        <AdminConsole
-          adminMetrics={adminMetrics}
-          applications={applications}
-          timetableData={timetableData}
-        />
+        <AdminDashboard user={user} />
       )}
 
       {/* ========================================================
