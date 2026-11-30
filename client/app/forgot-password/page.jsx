@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import axiosInstance from '../../lib/api';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -20,9 +19,14 @@ export default function ForgotPasswordPage() {
     setSubmitting(true);
 
     try {
-      const res = await axiosInstance.post('/auth/forgot-password', { email });
+      const res = await fetch('http://localhost:5001/api/v1/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
       setMessage(
-        res.data?.message ||
+        data?.message ||
         `If an account exists for ${email}, a password reset link has been dispatched.`
       );
       setSubmitted(true);
