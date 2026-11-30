@@ -12,37 +12,50 @@ const timetableRoutes = require('./routes/timetableRoutes');
 const parentRoutes = require('./routes/parentRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const medicalRoutes = require('./routes/medicalRoutes');
+const academyRoutes = require('./routes/academyRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Connect to MongoDB
+// Connect to MongoDB / Initialize Storage
 connectDB();
 
-// Middleware
+// Middleware: Production Security Headers & CORS
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
 app.use(cors({
   origin: '*', // Allow Next.js frontend dev & production
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(morgan('dev'));
 
 // API Routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/admissions', admissionsRoutes);
 app.use('/api/v1/applications', admissionsRoutes);
 app.use('/api/v1/timetable', timetableRoutes);
 app.use('/api/v1/parent', parentRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/medical', medicalRoutes);
+app.use('/api/v1/academy', academyRoutes);
+app.use('/api/v1/payments', paymentRoutes);
 
 // Health check & System info
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
     platform: 'AthleteEd API - Sports Academy Academic Boarding School Platform',
-    version: '1.0.0 (MVP)',
+    version: '2.0.0 (Production Core)',
     databaseConnected: getDBStatus(),
+    storageEngine: 'Persistent Disk Store (server/data/store)',
     timestamp: new Date().toISOString()
   });
 });

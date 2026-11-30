@@ -1,0 +1,98 @@
+[
+  {
+    "id": "INV-2026-001",
+    "athlete": "Aarav Sharma",
+    "studentId": "ATH-101",
+    "sport": "Football · U-16",
+    "amount": 18000,
+    "term": "Term 2 (2026)",
+    "status": "Paid",
+    "dueDate": "2026-02-15",
+    "paidDate": "2026-02-10",
+    "discount": "None"
+  },
+  {
+    "id": "INV-2026-002",
+    "athlete": "Rohan Verma",
+    "studentId": "ATH-102",
+    "sport": "Football · U-16",
+    "amount": 18000,
+    "term": "Term 2 (2026)",
+    "status": "Paid",
+    "dueDate": "2026-02-15",
+    "paidDate": "2026-02-12",
+    "discount": "None"
+  },
+  {
+    "id": "INV-2026-003",
+    "athlete": "Aditya Singh",
+    "studentId": "ATH-103",
+    "sport": "Cricket · U-18",
+    "amount": 20000,
+    "term": "Term 2 (2026)",
+    "status": "Pending",
+    "dueDate": "2026-03-05",
+    "paidDate": null,
+    "discount": "None"
+  },
+  {
+    "id": "INV-2026-004",
+    "athlete": "Kabir Patel",
+    "studentId": "ATH-104",
+    "sport": "Basketball · U-14",
+    "amount": 15000,
+    "term": "Term 2 (2026)",
+    "status": "Paid",
+    "dueDate": "2026-02-15",
+    "paidDate": "2026-02-14",
+    "discount": "Sibling Discount (10%)"
+  },
+  {
+    "id": "INV-2026-005",
+    "athlete": "Arjun Mehta",
+    "studentId": "ATH-105",
+    "sport": "Football · U-16",
+    "amount": 18000,
+    "term": "Term 2 (2026)",
+    "status": "Overdue",
+    "dueDate": "2026-02-01",
+    "paidDate": null,
+    "discount": "None"
+  },
+  {
+    "id": "INV-2026-006",
+    "athlete": "Vivaan Gupta",
+    "studentId": "ATH-106",
+    "sport": "Athletics · Elite",
+    "amount": 6000,
+    "term": "Term 2 (2026)",
+    "status": "Paid",
+    "dueDate": "2026-02-15",
+    "paidDate": "2026-02-08",
+    "discount": "50% Athletic Merit Scholarship"
+  },
+  {
+    "id": "INV-2026-007",
+    "athlete": "Ishaan Rao",
+    "studentId": "ATH-107",
+    "sport": "Tennis · U-16",
+    "amount": 25000,
+    "term": "Term 2 (2026)",
+    "status": "Pending",
+    "dueDate": "2026-03-10",
+    "paidDate": null,
+    "discount": "None"
+  },
+  {
+    "id": "INV-2026-008",
+    "athlete": "Ayaan Khan",
+    "studentId": "ATH-109",
+    "sport": "Cricket · U-18",
+    "amount": 20000,
+    "term": "Term 2 (2026)",
+    "status": "Overdue",
+    "dueDate": "2026-01-30",
+    "paidDate": null,
+    "discount": "None"
+  }
+]

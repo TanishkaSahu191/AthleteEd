@@ -492,4 +492,86 @@ export async function updateUserApprovalApi(userId, approvalStatus, status, stud
   return result;
 }
 
+// ==========================================
+// Persistent Academy Operations & CRUD APIs
+// ==========================================
+export async function getAcademyAthletes() {
+  const result = await fetchAPI('/academy/athletes');
+  return result?.data || [];
+}
+
+export async function addAcademyAthlete(data) {
+  const result = await fetchAPI('/academy/athletes', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+  return result;
+}
+
+export async function updateAcademyAthlete(id, data) {
+  const result = await fetchAPI(`/academy/athletes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data)
+  });
+  return result;
+}
+
+export async function getAcademyCoaches() {
+  const result = await fetchAPI('/academy/coaches');
+  return result?.data || [];
+}
+
+export async function addAcademyCoach(data) {
+  const result = await fetchAPI('/academy/coaches', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+  return result;
+}
+
+export async function getAcademyPrograms() {
+  const result = await fetchAPI('/academy/programs');
+  return result?.data || [];
+}
+
+export async function addAcademyProgram(data) {
+  const result = await fetchAPI('/academy/programs', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+  return result;
+}
+
+export async function submitAttendanceSession(data) {
+  const result = await fetchAPI('/academy/attendance', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+  return result;
+}
+
+export async function getAttendanceHistory() {
+  const result = await fetchAPI('/academy/attendance');
+  return result?.data || [];
+}
+
+export async function getInvoicesList() {
+  const result = await fetchAPI('/payments/invoices');
+  return result?.data || [];
+}
+
+export async function payInvoiceApi(invoiceId, amount, paymentMethod) {
+  const result = await fetchAPI('/payments/pay', {
+    method: 'POST',
+    body: JSON.stringify({ invoiceId, amount, paymentMethod })
+  });
+  return result;
+}
+
+export async function getAcademyAuditLogs() {
+  const result = await fetchAPI('/academy/audit');
+  return result?.data || [];
+}
+
+
 

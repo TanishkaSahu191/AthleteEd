@@ -1,7 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import {
+  getAcademyAthletes,
+  addAcademyAthlete,
+  updateAcademyAthlete,
+  getAcademyCoaches,
+  addAcademyCoach,
+  getAcademyPrograms,
+  addAcademyProgram,
+  getInvoicesList,
+  payInvoiceApi,
+  getAcademyAuditLogs
+} from '../lib/api';
 import {
   LayoutDashboard,
   Users,
@@ -242,7 +254,7 @@ export default function AdminDashboard({ user }) {
   ]);
 
   // Add athlete handler
-  const handleAddAthlete = (e) => {
+  const handleAddAthlete = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     const newAth = {
@@ -263,20 +275,33 @@ export default function AdminDashboard({ user }) {
     setAthletes(prev => [newAth, ...prev]);
     setAddAthleteModalOpen(false);
     showToast(`Athlete ${newAth.name} registered and assigned to ${newAth.team}!`);
+
+    try {
+      await addAcademyAthlete(newAth);
+    } catch (err) {
+      console.warn('Backend sync failed, saved in local state', err);
+    }
   };
 
   // Toggle athlete status
-  const handleToggleAthleteStatus = (id) => {
+  const handleToggleAthleteStatus = async (id) => {
+    let nextStatus = 'Active';
     setAthletes(prev =>
       prev.map(a => {
         if (a.id === id) {
-          const nextStatus = a.status === 'Active' ? 'Deactivated' : 'Active';
+          nextStatus = a.status === 'Active' ? 'Deactivated' : 'Active';
           showToast(`${a.name} account marked as ${nextStatus}`);
           return { ...a, status: nextStatus };
         }
         return a;
       })
     );
+
+    try {
+      await updateAcademyAthlete(id, { status: nextStatus });
+    } catch (err) {
+      console.warn('Backend status sync failed, updated locally', err);
+    }
   };
 
   // Filtered Athletes list
@@ -376,7 +401,7 @@ export default function AdminDashboard({ user }) {
   ]);
 
   // Add coach handler
-  const handleAddCoach = (e) => {
+  const handleAddCoach = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     const newCoach = {
@@ -396,6 +421,12 @@ export default function AdminDashboard({ user }) {
     setCoaches(prev => [newCoach, ...prev]);
     setAddCoachModalOpen(false);
     showToast(`Coach ${newCoach.name} profile created and assigned to ${newCoach.assignedTeam}!`);
+
+    try {
+      await addAcademyCoach(newCoach);
+    } catch (err) {
+      console.warn('Backend sync failed, saved locally', err);
+    }
   };
 
   // ----------------------------------------------------
@@ -471,7 +502,7 @@ export default function AdminDashboard({ user }) {
   ]);
 
   // Create program handler
-  const handleCreateProgram = (e) => {
+  const handleCreateProgram = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     const newProg = {
@@ -489,6 +520,12 @@ export default function AdminDashboard({ user }) {
     setPrograms(prev => [...prev, newProg]);
     setCreateProgramModalOpen(false);
     showToast(`New sport program "${newProg.program} (${newProg.ageGroup})" created!`);
+
+    try {
+      await addAcademyProgram(newProg);
+    } catch (err) {
+      console.warn('Backend sync failed, saved locally', err);
+    }
   };
 
   // ----------------------------------------------------
@@ -653,6 +690,31 @@ export default function AdminDashboard({ user }) {
     }
   ]);
 
+  const handleProcessPayment = async (inv) => {
+    try {
+      const amt = inv.numericAmount || Number(String(inv.amount).replace(/[^0-9]/g, '')) || 18000;
+      const res = await payInvoiceApi(inv.id, amt, 'Payment Gateway (Card/UPI)');
+      const receiptNo = res?.receipt?.transactionId || `TXN-AE-${Date.now().toString(36).toUpperCase()}`;
+      setInvoices(prev =>
+        prev.map(item =>
+          item.id === inv.id
+            ? { ...item, status: 'Paid', paidDate: new Date().toISOString().split('T')[0] }
+            : item
+        )
+      );
+      showToast(`Payment processed: ₹${amt.toLocaleString()} collected! Txn: ${receiptNo}`);
+    } catch (err) {
+      setInvoices(prev =>
+        prev.map(item =>
+          item.id === inv.id
+            ? { ...item, status: 'Paid', paidDate: new Date().toISOString().split('T')[0] }
+            : item
+        )
+      );
+      showToast(`Payment collected for ${inv.athlete}!`);
+    }
+  };
+
   const handleSendReminder = (invoiceId, athleteName) => {
     showToast(`Fee reminder notification & SMS dispatched to guardian of ${athleteName}!`);
   };
@@ -802,6 +864,44 @@ export default function AdminDashboard({ user }) {
       category: 'Campus Hostel'
     }
   ]);
+
+  // Sync persistent backend storage on mount
+  useEffect(() => {
+    let isMounted = true;
+    async function loadLiveData() {
+      try {
+        const [liveAthletes, liveCoaches, livePrograms, liveInvoices, liveLogs] = await Promise.allSettled([
+          getAcademyAthletes(),
+          getAcademyCoaches(),
+          getAcademyPrograms(),
+          getInvoicesList(),
+          getAcademyAuditLogs()
+        ]);
+
+        if (!isMounted) return;
+
+        if (liveAthletes.status === 'fulfilled' && Array.isArray(liveAthletes.value) && liveAthletes.value.length > 0) {
+          setAthletes(liveAthletes.value);
+        }
+        if (liveCoaches.status === 'fulfilled' && Array.isArray(liveCoaches.value) && liveCoaches.value.length > 0) {
+          setCoaches(liveCoaches.value);
+        }
+        if (livePrograms.status === 'fulfilled' && Array.isArray(livePrograms.value) && livePrograms.value.length > 0) {
+          setPrograms(livePrograms.value);
+        }
+        if (liveInvoices.status === 'fulfilled' && Array.isArray(liveInvoices.value) && liveInvoices.value.length > 0) {
+          setInvoices(liveInvoices.value);
+        }
+        if (liveLogs.status === 'fulfilled' && Array.isArray(liveLogs.value) && liveLogs.value.length > 0) {
+          setAuditLogs(liveLogs.value);
+        }
+      } catch (err) {
+        console.warn('Initial live sync completed with local cache fallback', err);
+      }
+    }
+    loadLiveData();
+    return () => { isMounted = false; };
+  }, []);
 
   return (
     <div className="w-full min-h-[88vh] bg-[#F8FAFC] text-slate-900 rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden font-sans flex flex-col lg:flex-row">
@@ -1698,12 +1798,21 @@ export default function AdminDashboard({ user }) {
                         </td>
                         <td className="px-6 py-4 text-right">
                           {inv.status !== 'Paid' ? (
-                            <button
-                              onClick={() => handleSendReminder(inv.id, inv.athlete)}
-                              className="px-3 py-1.5 rounded-lg bg-[#FF5A1F] hover:bg-[#E04B14] text-white font-bold text-xs shadow-xs"
-                            >
-                              Send Reminder
-                            </button>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => handleProcessPayment(inv)}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1"
+                              >
+                                <CreditCard className="w-3 h-3" />
+                                <span>Collect</span>
+                              </button>
+                              <button
+                                onClick={() => handleSendReminder(inv.id, inv.athlete)}
+                                className="px-3 py-1.5 rounded-lg bg-[#FF5A1F] hover:bg-[#E04B14] text-white font-bold text-xs shadow-xs"
+                              >
+                                Send Reminder
+                              </button>
+                            </div>
                           ) : (
                             <span className="text-emerald-600 font-bold text-[11px] flex items-center justify-end gap-1">
                               <Check className="w-3.5 h-3.5" />

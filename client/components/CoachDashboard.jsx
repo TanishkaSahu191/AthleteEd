@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { submitAttendanceSession } from '../lib/api';
 import {
   LayoutDashboard,
   Users,
@@ -90,7 +91,17 @@ export default function CoachDashboard({ user }) {
   };
 
   // Submit attendance handler
-  const handleSaveAttendance = () => {
+  const handleSaveAttendance = async () => {
+    try {
+      await submitAttendanceSession({
+        sport: 'Football',
+        team: 'Football · U-16',
+        venue: 'Main Ground Turf (Pitch 1)',
+        records: attendanceRecords
+      });
+    } catch (err) {
+      console.warn('Backend attendance sync note:', err);
+    }
     setAttendanceSavedToast(true);
     setTimeout(() => setAttendanceSavedToast(false), 3500);
   };
