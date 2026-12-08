@@ -440,6 +440,19 @@ export async function registerUser({ name, email, password }) {
   }
 }
 
+export async function googleLoginUser(credential) {
+  const res = await fetch(`${API_BASE}/auth/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credential })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || 'Google Sign-In failed.');
+  }
+  return data;
+}
+
 export async function getAuthMe(token) {
   try {
     const res = await fetch(`${API_BASE}/auth/me`, {
@@ -564,6 +577,14 @@ export async function payInvoiceApi(invoiceId, amount, paymentMethod) {
   const result = await fetchAPI('/payments/pay', {
     method: 'POST',
     body: JSON.stringify({ invoiceId, amount, paymentMethod })
+  });
+  return result;
+}
+
+export async function sendInvoiceReminderApi(invoiceId, athleteName) {
+  const result = await fetchAPI('/payments/remind', {
+    method: 'POST',
+    body: JSON.stringify({ invoiceId, athleteName })
   });
   return result;
 }

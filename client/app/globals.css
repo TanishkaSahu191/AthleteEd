@@ -3,14 +3,123 @@
 @tailwind utilities;
 
 :root {
+  /* Light mode defaults (fallback for browsers without light-dark) */
+  --foreground-light: #0f172a;
+  --foreground-dark: #ffffff;
+  --background-light: #f8fafc;
+  --background-dark: #080e0a;
+  --card-light: #ffffff;
+  --card-dark: #0d1912;
+  --accent-light: #059669;
+  --accent-dark: #10b981;
+  --accent-light-text: #047857;
+  --accent-dark-text: #34d399;
+  --muted-light: #475569;
+  --muted-dark: #9ca3af;
+  --scrollbar-track-light: #e2e8f0;
+  --scrollbar-track-dark: #080e0a;
+  --scrollbar-thumb-light: #94a3b8;
+  --scrollbar-thumb-dark: #1b3827;
+
+  --foreground: var(--foreground-light);
+  --background: var(--background-light);
+  --pitch-dark: var(--background-light);
+  --pitch-card: var(--card-light);
+  --emerald-accent: var(--accent-light);
+  --emerald-light: var(--accent-light-text);
+  --text-muted: var(--muted-light);
+  --accent-color: var(--accent-light);
+  --color-scrollbar-track: var(--scrollbar-track-light);
+  --color-scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  /* MANDATORY: Base declaration stays light dark so CSS follows system without JS */
+  color-scheme: light dark;
+}
+
+/* Fallback for browsers without light-dark() when OS prefers dark */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --foreground: var(--foreground-dark);
+    --background: var(--background-dark);
+    --pitch-dark: var(--background-dark);
+    --pitch-card: var(--card-dark);
+    --emerald-accent: var(--accent-dark);
+    --emerald-light: var(--accent-dark-text);
+    --text-muted: var(--muted-dark);
+    --accent-color: var(--accent-dark);
+    --color-scrollbar-track: var(--scrollbar-track-dark);
+    --color-scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+}
+
+/* Reflect explicit meta override in CSS */
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+:root.dark {
   color-scheme: dark;
-  --foreground: #ffffff;
-  --background: #080E0A;
-  --pitch-dark: #080E0A;
-  --pitch-card: #0D1912;
-  --emerald-accent: #10B981;
-  --emerald-light: #34D399;
-  --text-muted: #9CA3AF;
+  --foreground: var(--foreground-dark);
+  --background: var(--background-dark);
+  --pitch-dark: var(--background-dark);
+  --pitch-card: var(--card-dark);
+  --emerald-accent: var(--accent-dark);
+  --emerald-light: var(--accent-dark-text);
+  --text-muted: var(--muted-dark);
+  --accent-color: var(--accent-dark);
+  --color-scrollbar-track: var(--scrollbar-track-dark);
+  --color-scrollbar-thumb: var(--scrollbar-thumb-dark);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root:not(.dark):has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --foreground: var(--foreground-light);
+  --background: var(--background-light);
+  --pitch-dark: var(--background-light);
+  --pitch-card: var(--card-light);
+  --emerald-accent: var(--accent-light);
+  --emerald-light: var(--accent-light-text);
+  --text-muted: var(--muted-light);
+  --accent-color: var(--accent-light);
+  --color-scrollbar-track: var(--scrollbar-track-light);
+  --color-scrollbar-thumb: var(--scrollbar-thumb-light);
+}
+
+/* Modern light-dark() resolution */
+@supports (color: light-dark(white, black)) {
+  :root {
+    --foreground: light-dark(var(--foreground-light), var(--foreground-dark));
+    --background: light-dark(var(--background-light), var(--background-dark));
+    --pitch-dark: light-dark(var(--background-light), var(--background-dark));
+    --pitch-card: light-dark(var(--card-light), var(--card-dark));
+    --emerald-accent: light-dark(var(--accent-light), var(--accent-dark));
+    --emerald-light: light-dark(var(--accent-light-text), var(--accent-dark-text));
+    --text-muted: light-dark(var(--muted-light), var(--muted-dark));
+    --accent-color: light-dark(var(--accent-light), var(--accent-dark));
+    --color-scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --color-scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+}
+
+:root {
+  accent-color: var(--accent-color);
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+/* Legacy WebKit scrollbar fallback ONLY where scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--emerald-accent);
+  }
 }
 
 body {
@@ -21,10 +130,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Custom Selection in Pitch Emerald */
+/* Custom Selection adapting to color scheme */
 ::selection {
-  background: #10B981;
-  color: #080E0A;
+  background: var(--emerald-accent);
+  color: #ffffff;
 }
 
 /* Accessible Smooth Scrollbar */
@@ -32,24 +141,65 @@ html {
   scroll-behavior: smooth;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
+/* Two-state Theme Toggle icon/label visibility purely driven by active color-scheme */
+[data-theme-toggle] .theme-option-to-light {
+  display: none;
 }
-::-webkit-scrollbar-track {
-  background: #080E0A;
+[data-theme-toggle] .theme-option-to-dark {
+  display: inline-flex;
 }
-::-webkit-scrollbar-thumb {
-  background: #1B3827;
-  border-radius: 9999px;
-  border: 2px solid #080E0A;
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-theme-toggle] .theme-option-to-light {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-theme-toggle] .theme-option-to-dark {
+    display: none;
+  }
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #10B981;
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) [data-theme-toggle] .theme-option-to-light,
+:root.dark [data-theme-toggle] .theme-option-to-light {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) [data-theme-toggle] .theme-option-to-dark,
+:root.dark [data-theme-toggle] .theme-option-to-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) [data-theme-toggle] .theme-option-to-light,
+:root:not(.dark):has(> head > meta[name="color-scheme"][content="light"]) [data-theme-toggle] .theme-option-to-light {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) [data-theme-toggle] .theme-option-to-dark,
+:root:not(.dark):has(> head > meta[name="color-scheme"][content="light"]) [data-theme-toggle] .theme-option-to-dark {
+  display: inline-flex;
+}
+
+/* Scoped component-specific theme overrides (must always set explicit background + color + accent-color) */
+.theme-surface-light {
+  color-scheme: only light;
+  background-color: #f8fafc;
+  color: #0f172a;
+  accent-color: #ff5a1f;
+}
+
+.theme-surface-dark {
+  color-scheme: only dark;
+  background-color: #0d1117;
+  color: #ffffff;
+  accent-color: #ff5a1f;
+}
+
+/* Forced Colors Mode accessibility safety */
+@media (forced-colors: active) {
+  .theme-card-border {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* ========================================================
    MODERN CSS SCROLL-DRIVEN ANIMATIONS (SPORTS THEME)
-   Deep Stadium Emerald + Pitch Obsidian + Pure White
    ======================================================== */
 
 @media (prefers-reduced-motion: no-preference) {

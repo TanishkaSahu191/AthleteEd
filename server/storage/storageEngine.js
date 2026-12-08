@@ -4,16 +4,23 @@ const initialData = require('../data/demoData');
 
 const STORE_DIR = path.join(__dirname, '../data/store');
 
-// Ensure directory exists
-if (!fs.existsSync(STORE_DIR)) {
+function assertJsonFallbackAllowed() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JSON-file fallback is disabled in production (NODE_ENV=production).');
+  }
+}
+
+// Ensure directory exists in non-production
+if (process.env.NODE_ENV !== 'production' && !fs.existsSync(STORE_DIR)) {
   fs.mkdirSync(STORE_DIR, { recursive: true });
 }
 
 // Helper to get file path
 const getFilePath = (collection) => path.join(STORE_DIR, `${collection}.json`);
 
-// Generic read with automatic initial seed fallback
+// Generic read with automatic initial seed fallback (development only)
 function readCollection(collection, fallbackData = []) {
+  assertJsonFallbackAllowed();
   const filePath = getFilePath(collection);
   try {
     if (!fs.existsSync(filePath)) {
@@ -28,8 +35,12 @@ function readCollection(collection, fallbackData = []) {
   }
 }
 
-// Generic atomic write
+// Generic atomic write (development only)
 function writeCollection(collection, data) {
+  assertJsonFallbackAllowed();
+  if (!fs.existsSync(STORE_DIR)) {
+    fs.mkdirSync(STORE_DIR, { recursive: true });
+  }
   const filePath = getFilePath(collection);
   const tempPath = `${filePath}.tmp`;
   try {
@@ -163,6 +174,7 @@ const StorageEngine = {
 
   // Invoices & Payments
   getInvoices: () => readCollection('invoices', defaultInvoices),
+  getInvoiceById: (id) => StorageEngine.getInvoices().find(inv => inv.id === id) || null,
   saveInvoices: (data) => writeCollection('invoices', data),
   markInvoicePaid: (id, paymentDetails) => {
     const list = StorageEngine.getInvoices();
@@ -196,16 +208,40 @@ const StorageEngine = {
   // Applications
   getApplications: () => readCollection('applications', initialData.applications || []),
   saveApplications: (data) => writeCollection('applications', data),
-  updateApplicationStatus: (id, status) => {
+  addApplication: (application) => {
+    const list = StorageEngine.getApplications();
+    list.unshift(application);
+    StorageEngine.saveApplications(list);
+    return application;
+  },
+  updateApplicationStatus: (id, statusOrUpdates) => {
     const list = StorageEngine.getApplications();
     const idx = list.findIndex(a => a.id === id);
     if (idx !== -1) {
-      list[idx].status = status;
+      if (typeof statusOrUpdates === 'string') {
+        list[idx].status = statusOrUpdates;
+      } else if (statusOrUpdates && typeof statusOrUpdates === 'object') {
+        Object.assign(list[idx], statusOrUpdates);
+      }
       StorageEngine.saveApplications(list);
       return list[idx];
     }
     return null;
   },
+
+  // Timetable Entries
+  getTimetableEntries: () => readCollection('timetableEntries', initialData.timetableEntries || []),
+  saveTimetableEntries: (data) => writeCollection('timetableEntries', data),
+
+  // Medical Records, Students, Fees & Leave Requests
+  getMedicalRecords: () => readCollection('medicalRecords', initialData.medicalRecords || []),
+  saveMedicalRecords: (data) => writeCollection('medicalRecords', data),
+  getStudents: () => readCollection('students', initialData.students || []),
+  saveStudents: (data) => writeCollection('students', data),
+  getFees: () => readCollection('fees', initialData.fees || []),
+  saveFees: (data) => writeCollection('fees', data),
+  getLeaveRequests: () => readCollection('leaveRequests', initialData.leaveRequests || []),
+  saveLeaveRequests: (data) => writeCollection('leaveRequests', data),
 
   // Audit Logs
   getAuditLogs: () => readCollection('auditLogs', defaultAuditLogs),
@@ -232,6 +268,16 @@ const StorageEngine = {
     list.push(user);
     StorageEngine.saveUsers(list);
     return user;
+  },
+  updateUser: (idOrUid, updates) => {
+    const list = StorageEngine.getUsers();
+    const idx = list.findIndex(u => u.id === idOrUid || u.uid === idOrUid);
+    if (idx !== -1) {
+      Object.assign(list[idx], updates);
+      StorageEngine.saveUsers(list);
+      return list[idx];
+    }
+    return null;
   }
 };
 

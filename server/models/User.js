@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
   uid: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -13,7 +14,7 @@ const userSchema = new mongoose.Schema({
   approvalStatus: {
     type: String,
     enum: ['pending', 'approved', 'rejected'],
-    default: 'pending' // Student and Parent accounts require admin approval
+    default: 'pending'
   },
   status: {
     type: String,
@@ -21,11 +22,19 @@ const userSchema = new mongoose.Schema({
     default: 'pending'
   },
   avatar: { type: String },
-  studentId: { type: String }, // Links parent to child or student to student dossier
+  studentId: { type: String },
   phone: { type: String },
+  gradeLevel: { type: String },
+  sport: { type: String },
+  squad: { type: String },
+  roomNo: { type: String },
+  specialization: { type: String },
+  department: { type: String },
+  hall: { type: String },
+  licenseNo: { type: String },
   createdAt: { type: Date, default: Date.now },
   approvedAt: { type: Date },
   approvedBy: { type: String }
-});
+}, { strict: false, id: false, versionKey: false });
 
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

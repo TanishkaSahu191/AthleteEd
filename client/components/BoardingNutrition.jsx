@@ -62,7 +62,7 @@ export default function BoardingNutrition({ studentName = 'Leo Jenkins' }) {
   const filteredMeals = activeMeal === 'all' ? meals : meals.filter(m => m.id === activeMeal);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+    <div className="theme-surface-light bg-white border border-slate-200 text-slate-900 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>

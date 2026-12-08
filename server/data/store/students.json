@@ -1,0 +1,56 @@
+[
+  {
+    "id": "stu_101",
+    "userId": "usr_student_1",
+    "name": "Leo Jenkins",
+    "admissionNo": "AE-2026-088",
+    "dob": "2010-04-12",
+    "gradeLevel": "Grade 10",
+    "sport": "Tennis",
+    "squad": "Elite U-16 Squad",
+    "coach": "Coach David Miller",
+    "guardianName": "Sarah Jenkins",
+    "guardianEmail": "parent@athleteed.com",
+    "roomNo": "Olympus Hall 204-B",
+    "academicGPA": "3.85 / 4.0",
+    "attendanceRate": 97.4,
+    "fitnessClearance": "Cleared - Full Training",
+    "injuryNotes": "Mild right ankle strain (resolved, rehab completed)",
+    "stats": {
+      "firstServeAccuracy": "68%",
+      "vo2Max": "56 ml/kg/min",
+      "matchesWon": 14,
+      "matchesPlayed": 16
+    }
+  },
+  {
+    "id": "stu_102",
+    "name": "Aria Sharma",
+    "admissionNo": "AE-2026-042",
+    "dob": "2009-09-18",
+    "gradeLevel": "Grade 11",
+    "sport": "Swimming",
+    "squad": "National Junior Squad",
+    "coach": "Coach Rebecca Vance",
+    "roomNo": "Athena Hall 102-A",
+    "academicGPA": "3.92 / 4.0",
+    "attendanceRate": 98.1,
+    "fitnessClearance": "Cleared - Full Training",
+    "injuryNotes": "No active injuries"
+  },
+  {
+    "id": "stu_103",
+    "name": "Marcus Chen",
+    "admissionNo": "AE-2026-105",
+    "dob": "2011-01-24",
+    "gradeLevel": "Grade 9",
+    "sport": "Basketball",
+    "squad": "Varsity Prep Squad",
+    "coach": "Coach Jamal Harris",
+    "roomNo": "Olympus Hall 115-A",
+    "academicGPA": "3.60 / 4.0",
+    "attendanceRate": 94,
+    "fitnessClearance": "Conditional - Modified Lower Body Load",
+    "injuryNotes": "Left patellar tendinopathy - review on Friday"
+  }
+]

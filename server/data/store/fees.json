@@ -1,0 +1,44 @@
+[
+  {
+    "id": "inv_2026_01",
+    "studentId": "stu_101",
+    "invoiceNo": "INV-AE-2026-088-T2",
+    "title": "Term 2 Tuition & Sports Coaching Package",
+    "amount": 6500,
+    "currency": "USD",
+    "dueDate": "2026-12-01",
+    "breakdown": [
+      {
+        "item": "Accredited Academic Tuition (Term 2)",
+        "amount": 3200
+      },
+      {
+        "item": "Elite Tennis High-Performance Coaching",
+        "amount": 2100
+      },
+      {
+        "item": "Residential Boarding & Chef Nutrition Plan",
+        "amount": 1000
+      },
+      {
+        "item": "Physiotherapy & Tournament Recovery Access",
+        "amount": 200
+      }
+    ],
+    "status": "Pending",
+    "paidAt": null
+  },
+  {
+    "id": "inv_2026_00",
+    "studentId": "stu_101",
+    "invoiceNo": "INV-AE-2026-088-T1",
+    "title": "Term 1 Tuition & Boarding (Paid)",
+    "amount": 6500,
+    "currency": "USD",
+    "dueDate": "2026-08-15",
+    "status": "Paid",
+    "paidAt": "2026-08-10T14:12:00Z",
+    "paymentMethod": "Credit Card (ending 4092)",
+    "receiptUrl": "#"
+  }
+]

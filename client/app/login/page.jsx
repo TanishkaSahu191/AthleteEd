@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '../../context/AuthContext';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 import { AlertCircle, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
@@ -41,6 +42,7 @@ export default function LoginPage() {
     } catch (err) {
       console.error('Login error:', err);
       setError(
+        err.message ||
         err.response?.data?.message ||
         'Unable to sign in. Please verify your credentials or select a demo account below.'
       );
@@ -57,7 +59,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className="relative min-h-[92vh] sm:min-h-screen flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-zinc-950 bg-cover bg-center bg-no-repeat"
+      className="theme-surface-dark relative min-h-[92vh] sm:min-h-screen flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-zinc-950 bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: "url('/images/battle-ropes.jpg')" }}
     >
       {/* Cinematic Moody Dark Overlay / Vignette matching reference */}
@@ -172,6 +174,16 @@ export default function LoginPage() {
             )}
           </button>
         </form>
+
+        {/* Google Sign-In Divider & Button */}
+        <div className="mt-5 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-white/10" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">or</span>
+            <div className="h-px flex-1 bg-white/10" />
+          </div>
+          <GoogleSignInButton theme="outline" text="signin_with" onError={setError} />
+        </div>
 
         {/* Footer: Don't have an account? Sign up */}
         <p className="mt-6 text-xs text-zinc-400 text-center font-normal">

@@ -138,7 +138,7 @@ export default function TimetableCalendar({ entries = [], conflictsDetected = fa
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+    <div className="theme-surface-light bg-white border border-slate-200 text-slate-900 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
       {/* Header & Conflict status indicator */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
         <div>

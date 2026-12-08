@@ -18,9 +18,6 @@ const paymentRoutes = require('./routes/paymentRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Connect to MongoDB / Initialize Storage
-connectDB();
-
 // Middleware: Production Security Headers & CORS
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -34,6 +31,8 @@ app.use(cors({
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
+// Preserve raw body for FinTech webhook signature verification BEFORE express.json()
+app.use('/api/v1/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(morgan('dev'));
 
@@ -50,12 +49,18 @@ app.use('/api/v1/payments', paymentRoutes);
 
 // Health check & System info
 app.get('/api/v1/health', (req, res) => {
-  res.status(200).json({
-    status: 'healthy',
+  const databaseConnected = getDBStatus();
+  const statusCode = databaseConnected ? 200 : 503;
+
+  res.status(statusCode).json({
+    status: databaseConnected ? 'healthy' : 'degraded',
     platform: 'AthleteEd API - Sports Academy Academic Boarding School Platform',
     version: '2.0.0 (Production Core)',
-    databaseConnected: getDBStatus(),
-    storageEngine: 'Persistent Disk Store (server/data/store)',
+    environment: process.env.NODE_ENV || 'development',
+    databaseConnected,
+    storageEngine: databaseConnected
+      ? 'MongoDB (Mongoose)'
+      : 'Development JSON Fallback (server/data/store)',
     timestamp: new Date().toISOString()
   });
 });
@@ -74,11 +79,25 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`=================================================`);
-  console.log(` AthleteEd Express Server running on port ${PORT}`);
-  console.log(` API Endpoint: http://localhost:${PORT}/api/v1/health`);
-  console.log(`=================================================`);
-});
+async function startServer() {
+  await connectDB();
+  return new Promise((resolve) => {
+    const server = app.listen(PORT, () => {
+      console.log(`=================================================`);
+      console.log(` AthleteEd Express Server running on port ${PORT}`);
+      console.log(` API Endpoint: http://localhost:${PORT}/api/v1/health`);
+      console.log(`=================================================`);
+      resolve(server);
+    });
+  });
+}
 
+if (require.main === module) {
+  startServer().catch((err) => {
+    console.error('[Fatal] Server startup failed:', err);
+    process.exit(1);
+  });
+}
+
+app.startServer = startServer;
 module.exports = app;

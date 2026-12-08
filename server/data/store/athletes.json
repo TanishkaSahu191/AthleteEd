@@ -1,33 +1,5 @@
 [
   {
-    "id": "ATH-954",
-    "name": "Lucas Sterling",
-    "sport": "Football",
-    "team": "Football · U-16",
-    "ageGroup": "U-16",
-    "age": 16,
-    "coach": "Coach David Miller",
-    "attendance": 100,
-    "status": "Active",
-    "guardian": "Marcus Sterling",
-    "guardianPhone": "+1 555-0199",
-    "admissionDate": "2026-11-30"
-  },
-  {
-    "id": "ATH-602",
-    "name": "Lucas Sterling",
-    "sport": "Football",
-    "team": "Football · U-16",
-    "ageGroup": "U-16",
-    "age": 16,
-    "coach": "Coach David Miller",
-    "attendance": 100,
-    "status": "Active",
-    "guardian": "Marcus Sterling",
-    "guardianPhone": "+1 555-0199",
-    "admissionDate": "2026-11-30"
-  },
-  {
     "id": "ATH-101",
     "name": "Aarav Sharma",
     "sport": "Football",

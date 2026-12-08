@@ -66,12 +66,52 @@ export default function CoachDashboard({ user }) {
 
   // Toast / Confirmation feedback
   const [attendanceSavedToast, setAttendanceSavedToast] = useState(false);
+  const [coachToast, setCoachToast] = useState(null);
   const [selectedAthleteModal, setSelectedAthleteModal] = useState(null);
   const [createSessionModalOpen, setCreateSessionModalOpen] = useState(false);
   const [recordMetricModalOpen, setRecordMetricModalOpen] = useState(false);
 
+  const showCoachToast = (msg) => {
+    setCoachToast(msg);
+    setTimeout(() => setCoachToast(null), 3500);
+  };
+
   // Performance Sport Tab
   const [selectedSport, setSelectedSport] = useState('Football');
+
+  // Training Sessions state
+  const [trainingSessions, setTrainingSessions] = useState([
+    {
+      id: 1,
+      team: 'Football · U-16',
+      title: 'High-Velocity Technical Scrimmage & Set Plays',
+      time: 'Today · 4:00 PM – 5:30 PM',
+      venue: 'Main Ground (Pitch 1 Turf)',
+      athletesCount: 12,
+      drills: ['Possession rondos 5v2', 'Corner kick defensive organization', '30-minute high-tempo match simulation'],
+      status: 'Upcoming'
+    },
+    {
+      id: 2,
+      team: 'Football · U-18',
+      title: 'Aerobic Power & Force-Velocity Sprints',
+      time: 'Tomorrow · 08:30 AM – 10:00 AM',
+      venue: 'Athletic Track & Speed Lab',
+      athletesCount: 16,
+      drills: ['Laser-timed 40m acceleration', 'Plyometric box hurdle bounds', 'Catapult telemetry sprint evaluation'],
+      status: 'Scheduled'
+    },
+    {
+      id: 3,
+      team: 'Football · U-16',
+      title: 'Match Tactical Video Breakdown & Set-Piece Review',
+      time: 'Wednesday · 03:00 PM – 04:30 PM',
+      venue: 'High-Performance Video Lab',
+      athletesCount: 14,
+      drills: ['Opponent defensive film breakdown', 'Zonal marking set piece diagrams', 'Individual positional feedback'],
+      status: 'Scheduled'
+    }
+  ]);
 
   // Calculate live attendance counts
   const presentCount = attendanceRecords.filter(a => a.status === 'Present').length;
@@ -107,7 +147,7 @@ export default function CoachDashboard({ user }) {
   };
 
   // My Athletes dataset
-  const athletesDataset = [
+  const [athletesDataset, setAthletesDataset] = useState([
     {
       id: 1,
       name: 'Aarav Sharma',
@@ -174,7 +214,7 @@ export default function CoachDashboard({ user }) {
       observation: 'High work-rate wingback. Excellent overlapping runs and defensive recovery.',
       goals: 'Maintain positional discipline during opposing counterattacks.'
     }
-  ];
+  ]);
 
   // Filtered athletes
   const filteredAthletes = athletesDataset.filter(a => {
@@ -207,9 +247,35 @@ export default function CoachDashboard({ user }) {
     ]
   };
 
+  // Sport-aligned athlete metrics helper for the multi-sport Performance Matrix
+  const getSportMatrixValues = (ath, sport, idx) => {
+    if (sport === 'Cricket') {
+      const avgs = ['54.2 avg', '49.8 avg', '51.0 avg', '46.4 avg', '48.9 avg', '52.1 avg'];
+      const speeds = ['136 km/h', '131 km/h', '128 km/h', '134 km/h', '130 km/h', '129 km/h'];
+      const fielding = ['94%', '93%', '95%', '91%', '92%', '96%'];
+      const trends = ['+6.1%', '+4.5%', '+5.2%', '+3.8%', '+4.9%', '+5.7%'];
+      return { m1: avgs[idx % avgs.length], m2: speeds[idx % speeds.length], m3: fielding[idx % fielding.length], trend: trends[idx % trends.length] };
+    }
+    if (sport === 'Basketball') {
+      const shooting = ['58%', '54%', '52%', '50%', '55%', '53%'];
+      const vertical = ['31.2 in', '29.8 in', '30.4 in', '27.9 in', '28.6 in', '29.1 in'];
+      const assists = ['7.8 APG', '6.9 APG', '6.4 APG', '5.5 APG', '6.1 APG', '6.7 APG'];
+      const trends = ['+5.3%', '+4.7%', '+4.1%', '+3.4%', '+4.9%', '+4.6%'];
+      return { m1: shooting[idx % shooting.length], m2: vertical[idx % vertical.length], m3: assists[idx % assists.length], trend: trends[idx % trends.length] };
+    }
+    if (sport === 'Athletics') {
+      const sprint100 = ['10.94s', '11.12s', '11.05s', '11.38s', '11.24s', '11.18s'];
+      const distance = ['15.8 km', '15.2 km', '14.9 km', '14.4 km', '16.4 km', '15.5 km'];
+      const reaction = ['0.141s', '0.144s', '0.138s', '0.152s', '0.146s', '0.143s'];
+      const trends = ['+4.4%', '+3.9%', '+4.8%', '+2.9%', '+5.1%', '+3.7%'];
+      return { m1: sprint100[idx % sprint100.length], m2: distance[idx % distance.length], m3: reaction[idx % reaction.length], trend: trends[idx % trends.length] };
+    }
+    return { m1: ath.metrics.sprint, m2: ath.metrics.accuracy, m3: ath.metrics.stamina, trend: '+4.2%' };
+  };
+
   return (
-    <div className="w-full min-h-[85vh] bg-[#F8FAFC] text-slate-900 rounded-3xl border border-slate-200/80 shadow-2xl overflow-hidden font-sans flex flex-col lg:flex-row">
-      
+    <div className="theme-surface-light w-full min-h-[85vh] bg-[#F8FAFC] text-slate-900 rounded-3xl border border-slate-200/80 shadow-2xl overflow-hidden font-sans flex flex-col lg:flex-row">
+
       {/* ========================================================
           1. DARK SIDEBAR NAVIGATION
           Simple, focused on coach daily workflow
@@ -252,11 +318,10 @@ export default function CoachDashboard({ user }) {
                 <button
                   key={item.name}
                   onClick={() => setActiveTab(item.name)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    isActive
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${isActive
                       ? 'bg-[#FF5A1F] text-white shadow-md shadow-[#FF5A1F]/30 font-bold'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center space-x-3">
                     <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
@@ -264,11 +329,10 @@ export default function CoachDashboard({ user }) {
                   </div>
                   {item.badge && (
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        isActive
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive
                           ? 'bg-black/25 text-white'
                           : 'bg-slate-800 text-slate-300 border border-slate-700'
-                      }`}
+                        }`}
                     >
                       {item.badge}
                     </span>
@@ -303,7 +367,13 @@ export default function CoachDashboard({ user }) {
           Clean white or light-grey, high contrast & professional
           ======================================================== */}
       <main className="flex-1 p-6 sm:p-8 lg:p-10 space-y-8 overflow-y-auto bg-[#F8FAFC]">
-        
+        {coachToast && (
+          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2.5 shadow-sm animate-in fade-in">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{coachToast}</span>
+          </div>
+        )}
+
         {/* ========================================================
             TAB 1: COACH OVERVIEW
             ======================================================== */}
@@ -343,7 +413,7 @@ export default function CoachDashboard({ user }) {
 
             {/* 4 Core KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              
+
               {/* Card 1: My Athletes */}
               <div
                 onClick={() => setActiveTab('My Athletes')}
@@ -464,7 +534,7 @@ export default function CoachDashboard({ user }) {
 
             {/* Quick Live Preview: Today's Training Schedule Timeline */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              
+
               <div className="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h3 className="text-base font-bold text-slate-900">Today's Sessions Timeline</h3>
@@ -594,9 +664,8 @@ export default function CoachDashboard({ user }) {
                     <button
                       key={team}
                       onClick={() => setTeamFilter(team)}
-                      className={`px-3 py-1 rounded-lg transition-all ${
-                        teamFilter === team ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                      className={`px-3 py-1 rounded-lg transition-all ${teamFilter === team ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        }`}
                     >
                       {team}
                     </button>
@@ -704,38 +773,7 @@ export default function CoachDashboard({ user }) {
             </div>
 
             <div className="space-y-4">
-              {[
-                {
-                  id: 1,
-                  team: 'Football · U-16',
-                  title: 'High-Velocity Technical Scrimmage & Set Plays',
-                  time: 'Today · 4:00 PM – 5:30 PM',
-                  venue: 'Main Ground (Pitch 1 Turf)',
-                  athletesCount: 12,
-                  drills: ['Possession rondos 5v2', 'Corner kick defensive organization', '30-minute high-tempo match simulation'],
-                  status: 'Upcoming'
-                },
-                {
-                  id: 2,
-                  team: 'Football · U-18',
-                  title: 'Aerobic Power & Force-Velocity Sprints',
-                  time: 'Tomorrow · 08:30 AM – 10:00 AM',
-                  venue: 'Athletic Track & Speed Lab',
-                  athletesCount: 16,
-                  drills: ['Laser-timed 40m acceleration', 'Plyometric box hurdle bounds', 'Catapult telemetry sprint evaluation'],
-                  status: 'Scheduled'
-                },
-                {
-                  id: 3,
-                  team: 'Football · U-16',
-                  title: 'Match Tactical Video Breakdown & Set-Piece Review',
-                  time: 'Wednesday · 03:00 PM – 04:30 PM',
-                  venue: 'High-Performance Video Lab',
-                  athletesCount: 14,
-                  drills: ['Opponent defensive film breakdown', 'Zonal marking set piece diagrams', 'Individual positional feedback'],
-                  status: 'Scheduled'
-                }
-              ].map(session => (
+              {trainingSessions.map(session => (
                 <div
                   key={session.id}
                   className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6"
@@ -776,7 +814,10 @@ export default function CoachDashboard({ user }) {
                         <span>Start Session</span>
                       </button>
                     ) : (
-                      <button className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors">
+                      <button
+                        onClick={() => showCoachToast(`Session "${session.title}" loaded for editing.`)}
+                        className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors"
+                      >
                         Edit Session
                       </button>
                     )}
@@ -875,11 +916,10 @@ export default function CoachDashboard({ user }) {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(ath.id, 'Present')}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                            ath.status === 'Present'
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${ath.status === 'Present'
                               ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600/30'
                               : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                          }`}
+                            }`}
                         >
                           Present
                         </button>
@@ -887,11 +927,10 @@ export default function CoachDashboard({ user }) {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(ath.id, 'Late')}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                            ath.status === 'Late'
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${ath.status === 'Late'
                               ? 'bg-amber-500 text-white shadow-sm ring-2 ring-amber-500/30'
                               : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                          }`}
+                            }`}
                         >
                           Late
                         </button>
@@ -899,11 +938,10 @@ export default function CoachDashboard({ user }) {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(ath.id, 'Absent')}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                            ath.status === 'Absent'
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${ath.status === 'Absent'
                               ? 'bg-rose-600 text-white shadow-sm ring-2 ring-rose-600/30'
                               : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                          }`}
+                            }`}
                         >
                           Absent
                         </button>
@@ -953,11 +991,10 @@ export default function CoachDashboard({ user }) {
                 <button
                   key={sport}
                   onClick={() => setSelectedSport(sport)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    selectedSport === sport
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${selectedSport === sport
                       ? 'bg-slate-900 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
+                    }`}
                 >
                   {sport}
                 </button>
@@ -991,33 +1028,37 @@ export default function CoachDashboard({ user }) {
                     <tr>
                       <th className="px-6 py-3.5">Athlete</th>
                       <th className="px-6 py-3.5">Assigned Team</th>
-                      <th className="px-6 py-3.5">Sprint / Speed</th>
-                      <th className="px-6 py-3.5">Passing / Accuracy</th>
-                      <th className="px-6 py-3.5">Stamina / Endurance</th>
+                      <th className="px-6 py-3.5">{sportMetricsConfig[selectedSport]?.[0]?.metric || 'Primary Metric'}</th>
+                      <th className="px-6 py-3.5">{sportMetricsConfig[selectedSport]?.[1]?.metric || 'Secondary Metric'}</th>
+                      <th className="px-6 py-3.5">{sportMetricsConfig[selectedSport]?.[2]?.metric || 'Endurance'}</th>
                       <th className="px-6 py-3.5 text-right">Trend Progress</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {athletesDataset.map(ath => (
-                      <tr key={ath.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-6 py-4 font-bold text-slate-900 flex items-center gap-2.5">
-                          <span className="w-6 h-6 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center font-mono">
-                            {ath.jersey}
-                          </span>
-                          <span>{ath.name}</span>
-                        </td>
-                        <td className="px-6 py-4 text-slate-600">{ath.team}</td>
-                        <td className="px-6 py-4 font-mono font-bold text-slate-900">{ath.metrics.sprint}</td>
-                        <td className="px-6 py-4 font-mono font-bold text-slate-900">{ath.metrics.accuracy}</td>
-                        <td className="px-6 py-4 font-mono font-bold text-slate-900">{ath.metrics.stamina}</td>
-                        <td className="px-6 py-4 text-right">
-                          <span className="inline-flex items-center gap-1 font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
-                            <TrendingUp className="w-3.5 h-3.5" />
-                            <span>+4.2%</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {athletesDataset.map((ath, idx) => {
+                      const rowMetrics = getSportMatrixValues(ath, selectedSport, idx);
+                      const displaySquad = selectedSport === 'Football' ? ath.team : `${selectedSport} · U-16`;
+                      return (
+                        <tr key={ath.id} className="hover:bg-slate-50/60 transition-colors">
+                          <td className="px-6 py-4 font-bold text-slate-900 flex items-center gap-2.5">
+                            <span className="w-6 h-6 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center font-mono">
+                              {ath.jersey}
+                            </span>
+                            <span>{ath.name}</span>
+                          </td>
+                          <td className="px-6 py-4 text-slate-600">{displaySquad}</td>
+                          <td className="px-6 py-4 font-mono font-bold text-slate-900">{rowMetrics.m1}</td>
+                          <td className="px-6 py-4 font-mono font-bold text-slate-900">{rowMetrics.m2}</td>
+                          <td className="px-6 py-4 font-mono font-bold text-slate-900">{rowMetrics.m3}</td>
+                          <td className="px-6 py-4 text-right">
+                            <span className="inline-flex items-center gap-1 font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+                              <TrendingUp className="w-3.5 h-3.5" />
+                              <span>{rowMetrics.trend}</span>
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1039,7 +1080,10 @@ export default function CoachDashboard({ user }) {
                 </p>
               </div>
 
-              <button className="px-5 py-2.5 rounded-xl bg-[#FF5A1F] hover:bg-[#E04B14] text-white font-bold text-xs shadow-md shadow-[#FF5A1F]/20 flex items-center gap-2 transition-all">
+              <button
+                onClick={() => showCoachToast('Weekly periodized training plan distributed to Football · U-16 & U-18 rosters!')}
+                className="px-5 py-2.5 rounded-xl bg-[#FF5A1F] hover:bg-[#E04B14] text-white font-bold text-xs shadow-md shadow-[#FF5A1F]/20 flex items-center gap-2 transition-all"
+              >
                 <Plus className="w-4 h-4" />
                 <span>Assign Plan to Team</span>
               </button>
@@ -1061,7 +1105,13 @@ export default function CoachDashboard({ user }) {
                   </div>
                   <div className="pt-3 border-t border-black/10 text-[11px] font-bold flex justify-between items-center">
                     <span>Target: 90 mins</span>
-                    <span className="underline cursor-pointer">Edit Drills</span>
+                    <button
+                      type="button"
+                      onClick={() => showCoachToast(`Editing ${plan.day} drill block (${plan.focus}).`)}
+                      className="underline cursor-pointer"
+                    >
+                      Edit Drills
+                    </button>
                   </div>
                 </div>
               ))}
@@ -1172,14 +1222,26 @@ export default function CoachDashboard({ user }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const fd = new FormData(e.target);
+                const newSession = {
+                  id: Date.now(),
+                  team: String(fd.get('team') || 'Football · U-16 Squad'),
+                  title: String(fd.get('title') || 'Tactical Training Session'),
+                  time: `${fd.get('date') || 'Scheduled'} · ${fd.get('timeSlot') || '4:00 PM – 5:30 PM'}`,
+                  venue: String(fd.get('venue') || 'Main Ground Pitch 1'),
+                  athletesCount: 12,
+                  drills: ['Warmup telemetry check', 'Core drill block', 'Cool-down recovery'],
+                  status: 'Scheduled'
+                };
+                setTrainingSessions(prev => [newSession, ...prev]);
                 setCreateSessionModalOpen(false);
-                alert('Session created successfully and synchronized with team calendar.');
+                showCoachToast(`Session "${newSession.title}" created and added to Training Schedule.`);
               }}
               className="space-y-3.5 text-xs"
             >
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">Sport & Team</label>
-                <select className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900">
+                <select name="team" className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900">
                   <option>Football · U-16 Squad</option>
                   <option>Football · U-18 Squad</option>
                   <option>Tennis · Elite Junior Squad</option>
@@ -1191,6 +1253,7 @@ export default function CoachDashboard({ user }) {
                 <label className="block text-slate-700 font-semibold mb-1">Session Title & Focus</label>
                 <input
                   type="text"
+                  name="title"
                   required
                   placeholder="e.g. High-Intensity Possession & Transition Drills"
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300"
@@ -1200,11 +1263,11 @@ export default function CoachDashboard({ user }) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Date</label>
-                  <input type="date" required className="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+                  <input type="date" name="date" required className="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
                 </div>
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Time Slot</label>
-                  <input type="text" placeholder="e.g. 4:00 PM – 5:30 PM" className="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+                  <input type="text" name="timeSlot" placeholder="e.g. 4:00 PM – 5:30 PM" className="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
                 </div>
               </div>
 
@@ -1212,6 +1275,7 @@ export default function CoachDashboard({ user }) {
                 <label className="block text-slate-700 font-semibold mb-1">Venue / Ground</label>
                 <input
                   type="text"
+                  name="venue"
                   placeholder="e.g. Main Ground Pitch 1 / Athletic Track"
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300"
                 />
@@ -1256,23 +1320,39 @@ export default function CoachDashboard({ user }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const fd = new FormData(e.target);
+                const selectedAthleteName = String(fd.get('athleteName') || '');
+                const category = String(fd.get('category') || '');
+                const measuredValue = String(fd.get('measuredValue') || '');
+
+                setAthletesDataset(prev =>
+                  prev.map(ath => {
+                    if (!selectedAthleteName.startsWith(ath.name)) return ath;
+                    const updatedMetrics = { ...ath.metrics };
+                    if (category.includes('Sprint')) updatedMetrics.sprint = `${measuredValue}`;
+                    else if (category.includes('Accuracy')) updatedMetrics.accuracy = `${measuredValue}`;
+                    else updatedMetrics.stamina = `${measuredValue}`;
+                    return { ...ath, metrics: updatedMetrics };
+                  })
+                );
+
                 setRecordMetricModalOpen(false);
-                alert('Performance metric recorded and updated in athlete progression chart.');
+                showCoachToast(`Recorded ${category}: ${measuredValue} for ${selectedAthleteName}.`);
               }}
               className="space-y-3.5 text-xs"
             >
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">Select Athlete</label>
-                <select className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900">
+                <select name="athleteName" className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900">
                   {attendanceRecords.map(a => (
-                    <option key={a.id}>{a.name} ({a.position})</option>
+                    <option key={a.id} value={a.name}>{a.name} ({a.position})</option>
                   ))}
                 </select>
               </div>
 
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">Performance Metric Category</label>
-                <select className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900">
+                <select name="category" className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900">
                   <option>40m Sprint Laser Time (s)</option>
                   <option>Passing Accuracy (%)</option>
                   <option>VO2 Max Endurance (mL/kg/min)</option>
@@ -1284,8 +1364,9 @@ export default function CoachDashboard({ user }) {
                 <label className="block text-slate-700 font-semibold mb-1">Measured Value</label>
                 <input
                   type="text"
+                  name="measuredValue"
                   required
-                  placeholder="e.g. 4.79 or 88%"
+                  placeholder="e.g. 4.79s or 88%"
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300"
                 />
               </div>

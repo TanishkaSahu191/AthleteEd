@@ -1,0 +1,30 @@
+[
+  {
+    "id": "lvr_501",
+    "studentId": "stu_101",
+    "studentName": "Leo Jenkins",
+    "type": "Weekend Family Outing",
+    "fromDate": "2026-11-21T18:00",
+    "toDate": "2026-11-22T20:00",
+    "destination": "Parent Home (Boston)",
+    "reason": "Grandmother's 80th birthday family dinner",
+    "parentApprovalStatus": "Approved",
+    "parentApprovedAt": "2026-11-14T08:30:00Z",
+    "wardenApprovalStatus": "Pending",
+    "gatePassGenerated": false
+  },
+  {
+    "id": "lvr_502",
+    "studentId": "stu_101",
+    "studentName": "Leo Jenkins",
+    "type": "Tournament Travel Leave",
+    "fromDate": "2026-11-27T06:00",
+    "toDate": "2026-11-29T22:00",
+    "destination": "USTA National Campus, Orlando, FL",
+    "reason": "ITF Grade 4 Junior Invitational Tennis Championship",
+    "parentApprovalStatus": "Pending",
+    "parentApprovedAt": null,
+    "wardenApprovalStatus": "Pending",
+    "gatePassGenerated": false
+  }
+]

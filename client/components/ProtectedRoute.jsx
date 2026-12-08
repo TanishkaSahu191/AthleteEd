@@ -39,12 +39,12 @@ export default function ProtectedRoute({ children, allowedRoles = null }) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
         <div className="relative mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-blue-900/10 border border-blue-900/20 flex items-center justify-center animate-pulse">
-            <Loader2 className="w-8 h-8 text-blue-900 animate-spin" />
+          <div className="w-16 h-16 rounded-2xl bg-blue-900/10 dark:bg-emerald-500/10 border border-blue-900/20 dark:border-emerald-500/30 flex items-center justify-center animate-pulse">
+            <Loader2 className="w-8 h-8 text-blue-900 dark:text-emerald-400 animate-spin" />
           </div>
         </div>
-        <h3 className="text-lg font-bold text-blue-950">Verifying Security Session</h3>
-        <p className="text-sm text-slate-500 mt-1 max-w-sm">
+        <h3 className="text-lg font-bold text-blue-950 dark:text-white">Verifying Security Session</h3>
+        <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">
           Securing encrypted connection and checking role-based access credentials...
         </p>
       </div>
@@ -70,16 +70,16 @@ export default function ProtectedRoute({ children, allowedRoles = null }) {
             Institutional Approval Pending
           </span>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-blue-950 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-blue-950 dark:text-white tracking-tight">
             Account Pending Administrator Approval
           </h1>
 
-          <p className="text-slate-600 mt-3 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
-            Welcome, <strong className="text-blue-950 font-bold">{user.name}</strong>. Your account has been registered as a <strong className="text-blue-900 uppercase">{user.role}</strong> (UID: <span className="font-mono text-xs">{user.uid}</span>).
+          <p className="text-slate-600 dark:text-zinc-300 mt-3 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
+            Welcome, <strong className="text-blue-950 dark:text-white font-bold">{user.name}</strong>. Your account has been registered as a <strong className="text-blue-900 dark:text-emerald-400 uppercase">{user.role}</strong> (UID: <span className="font-mono text-xs">{user.uid}</span>).
           </p>
 
-          <p className="text-slate-500 mt-2 text-xs sm:text-sm leading-relaxed max-w-lg mx-auto">
-            For academic compliance, child safeguarding, and boarding regulations, student and parent accounts can only access dashboards once verified and approved by the Academy Administrator (<strong className="text-slate-700">Director Marcus Vance</strong>).
+          <p className="text-slate-500 dark:text-zinc-400 mt-2 text-xs sm:text-sm leading-relaxed max-w-lg mx-auto">
+            For academic compliance, child safeguarding, and boarding regulations, student and parent accounts can only access dashboards once verified and approved by the Academy Administrator (<strong className="text-slate-700 dark:text-zinc-200">Director Marcus Vance</strong>).
           </p>
 
           <div className="my-6 p-4 rounded-2xl bg-white border border-slate-200 text-left max-w-md mx-auto shadow-xs text-xs space-y-2">

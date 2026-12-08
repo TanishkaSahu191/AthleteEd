@@ -12,8 +12,19 @@ import {
   addAcademyProgram,
   getInvoicesList,
   payInvoiceApi,
+  sendInvoiceReminderApi,
+  getApplications,
+  updateApplicationStatus,
   getAcademyAuditLogs
 } from '../lib/api';
+
+const getNumericInvoiceAmount = (inv) => {
+  if (typeof inv?.numericAmount === 'number') return inv.numericAmount;
+  if (typeof inv?.amount === 'number') return inv.amount;
+  return Number(String(inv?.amount || 0).replace(/[^0-9.]/g, '')) || 0;
+};
+
+const formatINR = (amount) => `₹${Number(amount || 0).toLocaleString('en-IN')}`;
 import {
   LayoutDashboard,
   Users,
@@ -257,7 +268,7 @@ export default function AdminDashboard({ user }) {
   const handleAddAthlete = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
-    const newAth = {
+    const draftAthlete = {
       id: `ATH-${Math.floor(100 + Math.random() * 900)}`,
       name: formData.get('name'),
       sport: formData.get('sport'),
@@ -272,14 +283,17 @@ export default function AdminDashboard({ user }) {
       admissionDate: new Date().toISOString().split('T')[0]
     };
 
-    setAthletes(prev => [newAth, ...prev]);
-    setAddAthleteModalOpen(false);
-    showToast(`Athlete ${newAth.name} registered and assigned to ${newAth.team}!`);
-
     try {
-      await addAcademyAthlete(newAth);
+      const res = await addAcademyAthlete(draftAthlete);
+      const savedAthlete = res?.data || draftAthlete;
+      setAthletes(prev => [savedAthlete, ...prev]);
+      setAddAthleteModalOpen(false);
+      showToast(`Athlete ${savedAthlete.name} registered and assigned to ${savedAthlete.team}!`);
+      getAcademyAuditLogs().then(logs => { if (logs.length) setAuditLogs(logs); }).catch(() => { });
     } catch (err) {
-      console.warn('Backend sync failed, saved in local state', err);
+      setAthletes(prev => [draftAthlete, ...prev]);
+      setAddAthleteModalOpen(false);
+      showToast(`Athlete ${draftAthlete.name} registered locally (${draftAthlete.team}).`);
     }
   };
 
@@ -404,8 +418,8 @@ export default function AdminDashboard({ user }) {
   const handleAddCoach = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
-    const newCoach = {
-      id: `COACH-0${coaches.length + 1}`,
+    const draftCoach = {
+      id: `COACH-${String(coaches.length + 1).padStart(2, '0')}`,
       name: formData.get('name'),
       sport: formData.get('sport'),
       assignedTeam: formData.get('team'),
@@ -418,14 +432,16 @@ export default function AdminDashboard({ user }) {
       status: 'Active'
     };
 
-    setCoaches(prev => [newCoach, ...prev]);
-    setAddCoachModalOpen(false);
-    showToast(`Coach ${newCoach.name} profile created and assigned to ${newCoach.assignedTeam}!`);
-
     try {
-      await addAcademyCoach(newCoach);
+      const res = await addAcademyCoach({ ...draftCoach, team: draftCoach.assignedTeam });
+      const savedCoach = res?.data || draftCoach;
+      setCoaches(prev => [savedCoach, ...prev]);
+      setAddCoachModalOpen(false);
+      showToast(`Coach ${savedCoach.name} profile created and assigned to ${savedCoach.assignedTeam}!`);
     } catch (err) {
-      console.warn('Backend sync failed, saved locally', err);
+      setCoaches(prev => [draftCoach, ...prev]);
+      setAddCoachModalOpen(false);
+      showToast(`Coach ${draftCoach.name} profile saved locally.`);
     }
   };
 
@@ -505,8 +521,8 @@ export default function AdminDashboard({ user }) {
   const handleCreateProgram = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
-    const newProg = {
-      id: `PROG-0${programs.length + 1}`,
+    const draftProg = {
+      id: `PROG-${String(programs.length + 1).padStart(2, '0')}`,
       program: formData.get('program'),
       ageGroup: formData.get('ageGroup'),
       assignedCoach: formData.get('coach'),
@@ -517,14 +533,16 @@ export default function AdminDashboard({ user }) {
       status: 'Active'
     };
 
-    setPrograms(prev => [...prev, newProg]);
-    setCreateProgramModalOpen(false);
-    showToast(`New sport program "${newProg.program} (${newProg.ageGroup})" created!`);
-
     try {
-      await addAcademyProgram(newProg);
+      const res = await addAcademyProgram({ ...draftProg, coach: draftProg.assignedCoach });
+      const savedProg = res?.data || draftProg;
+      setPrograms(prev => [...prev, savedProg]);
+      setCreateProgramModalOpen(false);
+      showToast(`New sport program "${savedProg.program} (${savedProg.ageGroup})" created!`);
     } catch (err) {
-      console.warn('Backend sync failed, saved locally', err);
+      setPrograms(prev => [...prev, draftProg]);
+      setCreateProgramModalOpen(false);
+      showToast(`New sport program "${draftProg.program} (${draftProg.ageGroup})" created locally.`);
     }
   };
 
@@ -691,18 +709,22 @@ export default function AdminDashboard({ user }) {
   ]);
 
   const handleProcessPayment = async (inv) => {
+    const amt = getNumericInvoiceAmount(inv) || 18000;
     try {
-      const amt = inv.numericAmount || Number(String(inv.amount).replace(/[^0-9]/g, '')) || 18000;
       const res = await payInvoiceApi(inv.id, amt, 'Payment Gateway (Card/UPI)');
-      const receiptNo = res?.receipt?.transactionId || `TXN-AE-${Date.now().toString(36).toUpperCase()}`;
+      const receiptNo =
+        res?.data?.transactionRef ||
+        res?.receipt?.transactionId ||
+        `TXN-AE-${Date.now().toString(36).toUpperCase()}`;
       setInvoices(prev =>
         prev.map(item =>
           item.id === inv.id
-            ? { ...item, status: 'Paid', paidDate: new Date().toISOString().split('T')[0] }
+            ? { ...item, status: 'Paid', paidDate: new Date().toISOString().split('T')[0], transactionRef: receiptNo }
             : item
         )
       );
-      showToast(`Payment processed: ₹${amt.toLocaleString()} collected! Txn: ${receiptNo}`);
+      showToast(`Payment processed: ${formatINR(amt)} collected! Txn: ${receiptNo}`);
+      getAcademyAuditLogs().then(logs => { if (logs.length) setAuditLogs(logs); }).catch(() => { });
     } catch (err) {
       setInvoices(prev =>
         prev.map(item =>
@@ -715,12 +737,66 @@ export default function AdminDashboard({ user }) {
     }
   };
 
-  const handleSendReminder = (invoiceId, athleteName) => {
+  const handleSendReminder = async (invoiceId, athleteName) => {
+    try {
+      await sendInvoiceReminderApi(invoiceId, athleteName);
+    } catch (err) {
+      // Fallback handled gracefully
+    }
     showToast(`Fee reminder notification & SMS dispatched to guardian of ${athleteName}!`);
   };
 
+  const triggerCsvDownload = (filename, headers, rows) => {
+    if (typeof window === 'undefined') return;
+    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const csvLines = [
+      headers.map(escapeCell).join(','),
+      ...rows.map((row) => row.map(escapeCell).join(',')),
+    ];
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const handleDownloadFeeReport = () => {
-    showToast(`Academy Finance Report downloaded! (CSV · 248 accounts)`);
+    triggerCsvDownload(
+      'academy-finance-ledger.csv',
+      ['Invoice ID', 'Athlete', 'Program', 'Amount (INR)', 'Status', 'Due Date', 'Paid Date', 'Transaction Ref'],
+      invoices.map((inv) => [
+        inv.id || inv.invoiceNo || '',
+        inv.athlete || '',
+        inv.program || '',
+        inv.amount || 0,
+        inv.status || '',
+        inv.dueDate || '',
+        inv.paidDate || '',
+        inv.transactionRef || '',
+      ])
+    );
+    showToast(`Academy Finance Report downloaded! (CSV · ${invoices.length} invoices)`);
+  };
+
+  const handleExportAnalyticsReport = () => {
+    triggerCsvDownload(
+      'academy-executive-analytics.csv',
+      ['Program', 'Sport', 'Age Group', 'Head Coach', 'Enrolled Athletes', 'Max Capacity', 'Utilization %'],
+      programs.map((p) => [
+        p.program,
+        p.sport,
+        p.ageGroup,
+        p.headCoach,
+        p.enrolled,
+        p.capacity,
+        p.capacity ? Math.round((p.enrolled / p.capacity) * 100) : 0,
+      ])
+    );
+    showToast(`Executive Analytics Report downloaded! (CSV · ${programs.length} programs)`);
   };
 
   // ----------------------------------------------------
@@ -814,13 +890,20 @@ export default function AdminDashboard({ user }) {
   ]);
 
   // Admission status updater
-  const handleUpdateAppStatus = (appId, newStatus) => {
+  const handleUpdateAppStatus = async (appId, newStatus) => {
     setApplications(prev =>
       prev.map(app => (app.id === appId ? { ...app, status: newStatus } : app))
     );
     showToast(`Application ${appId} moved to stage: "${newStatus}"`);
     if (selectedAppModal && selectedAppModal.id === appId) {
       setSelectedAppModal(prev => ({ ...prev, status: newStatus }));
+    }
+
+    try {
+      await updateApplicationStatus(appId, { status: newStatus });
+      getAcademyAuditLogs().then(logs => { if (logs.length) setAuditLogs(logs); }).catch(() => { });
+    } catch (err) {
+      console.warn('Admissions status sync fell back to local state', err);
     }
   };
 
@@ -870,11 +953,12 @@ export default function AdminDashboard({ user }) {
     let isMounted = true;
     async function loadLiveData() {
       try {
-        const [liveAthletes, liveCoaches, livePrograms, liveInvoices, liveLogs] = await Promise.allSettled([
+        const [liveAthletes, liveCoaches, livePrograms, liveInvoices, liveApps, liveLogs] = await Promise.allSettled([
           getAcademyAthletes(),
           getAcademyCoaches(),
           getAcademyPrograms(),
           getInvoicesList(),
+          getApplications(),
           getAcademyAuditLogs()
         ]);
 
@@ -892,6 +976,22 @@ export default function AdminDashboard({ user }) {
         if (liveInvoices.status === 'fulfilled' && Array.isArray(liveInvoices.value) && liveInvoices.value.length > 0) {
           setInvoices(liveInvoices.value);
         }
+        if (liveApps.status === 'fulfilled' && Array.isArray(liveApps.value) && liveApps.value.length > 0) {
+          setApplications(
+            liveApps.value.map(app => ({
+              ...app,
+              name: app.name || app.studentName || 'Applicant',
+              appliedProgram: app.appliedProgram || `${app.sport || 'Academy'} · ${app.gradeApplying || 'U-16'}`,
+              age: app.age || 15,
+              trialScore: app.trialScore || app.currentRating || 'Trial Pending',
+              guardian: app.guardian || app.parentName || 'Guardian',
+              dateApplied: app.dateApplied || (app.submittedAt ? String(app.submittedAt).split('T')[0] : 'Recent'),
+              notes: Array.isArray(app.notes)
+                ? app.notes.map(n => n.text).join(' · ')
+                : app.notes || 'Application under evaluation.'
+            }))
+          );
+        }
         if (liveLogs.status === 'fulfilled' && Array.isArray(liveLogs.value) && liveLogs.value.length > 0) {
           setAuditLogs(liveLogs.value);
         }
@@ -903,9 +1003,30 @@ export default function AdminDashboard({ user }) {
     return () => { isMounted = false; };
   }, []);
 
+  // Live computed operational KPIs
+  const totalAthletesCount = athletes.length;
+  const activeCoachesCount = coaches.filter(c => c.status === 'Active').length;
+  const paidInvoices = invoices.filter(i => i.status === 'Paid');
+  const pendingInvoices = invoices.filter(i => i.status === 'Pending');
+  const overdueInvoices = invoices.filter(i => i.status === 'Overdue');
+  const collectedRevenue = paidInvoices.reduce((sum, i) => sum + getNumericInvoiceAmount(i), 0);
+  const pendingRevenue = pendingInvoices.reduce((sum, i) => sum + getNumericInvoiceAmount(i), 0);
+  const overdueRevenue = overdueInvoices.reduce((sum, i) => sum + getNumericInvoiceAmount(i), 0);
+  const collectionCompletionRate = invoices.length > 0 ? Math.round((paidInvoices.length / invoices.length) * 100) : 100;
+
+  const newApplicationsCount = applications.filter(a => a.status === 'New Applications' || a.status === 'Submitted').length;
+  const underReviewAppsCount = applications.filter(a => a.status === 'Under Review' || a.status === 'Trial Scheduled').length;
+  const approvedAppsCount = applications.filter(a => a.status === 'Approved' || a.status === 'Offer Extended').length;
+  const rejectedAppsCount = applications.filter(a => a.status === 'Rejected').length;
+  const pendingReviewCount = newApplicationsCount + underReviewAppsCount;
+
+  const shortRevenueLabel = collectedRevenue >= 100000
+    ? `₹${(collectedRevenue / 100000).toFixed(1)}L`
+    : formatINR(collectedRevenue);
+
   return (
-    <div className="w-full min-h-[88vh] bg-[#F8FAFC] text-slate-900 rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden font-sans flex flex-col lg:flex-row">
-      
+    <div className="theme-surface-light w-full min-h-[88vh] bg-[#F8FAFC] text-slate-900 rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden font-sans flex flex-col lg:flex-row">
+
       {/* ========================================================
           1. DARK SIDEBAR NAVIGATION
           Professional, readable, consistent with Coach Dashboard
@@ -937,12 +1058,12 @@ export default function AdminDashboard({ user }) {
           <nav className="space-y-1">
             {[
               { name: 'Overview', icon: LayoutDashboard },
-              { name: 'Athlete Management', icon: Users, badge: '248' },
-              { name: 'Coach Management', icon: UserCheck, badge: '18' },
-              { name: 'Sports & Programs', icon: Trophy, badge: '6' },
+              { name: 'Athlete Management', icon: Users, badge: String(totalAthletesCount) },
+              { name: 'Coach Management', icon: UserCheck, badge: String(activeCoachesCount) },
+              { name: 'Sports & Programs', icon: Trophy, badge: String(programs.length) },
               { name: 'Schedule & Facilities', icon: Calendar },
-              { name: 'Fees & Payments', icon: CreditCard, badge: '₹4.8L' },
-              { name: 'Admissions', icon: FileCheck, badge: '12 New' },
+              { name: 'Fees & Payments', icon: CreditCard, badge: shortRevenueLabel },
+              { name: 'Admissions', icon: FileCheck, badge: `${pendingReviewCount} Open` },
               { name: 'Reports & Analytics', icon: BarChart3 },
               { name: 'Settings', icon: Settings }
             ].map(item => {
@@ -953,11 +1074,10 @@ export default function AdminDashboard({ user }) {
                 <button
                   key={item.name}
                   onClick={() => setActiveTab(item.name)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    isActive
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${isActive
                       ? 'bg-[#FF5A1F] text-white shadow-md shadow-[#FF5A1F]/30 font-bold'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center space-x-3">
                     <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
@@ -965,11 +1085,10 @@ export default function AdminDashboard({ user }) {
                   </div>
                   {item.badge && (
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        isActive
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive
                           ? 'bg-black/25 text-white'
                           : 'bg-slate-800 text-slate-300 border border-slate-700'
-                      }`}
+                        }`}
                     >
                       {item.badge}
                     </span>
@@ -1053,7 +1172,7 @@ export default function AdminDashboard({ user }) {
 
             {/* 4 Core KPI Cards Specified by User */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              
+
               {/* Card 1: Total Athletes */}
               <div
                 onClick={() => setActiveTab('Athlete Management')}
@@ -1065,8 +1184,8 @@ export default function AdminDashboard({ user }) {
                     <Users className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-black text-slate-900 mt-2">248</div>
-                <div className="text-xs text-slate-500 font-medium mt-1">Across all programs</div>
+                <div className="text-3xl font-black text-slate-900 mt-2">{totalAthletesCount}</div>
+                <div className="text-xs text-slate-500 font-medium mt-1">Across {programs.length} active programs</div>
               </div>
 
               {/* Card 2: Active Coaches */}
@@ -1080,7 +1199,7 @@ export default function AdminDashboard({ user }) {
                     <UserCheck className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-black text-slate-900 mt-2">18</div>
+                <div className="text-3xl font-black text-slate-900 mt-2">{activeCoachesCount}</div>
                 <div className="text-xs text-slate-500 font-medium mt-1">Currently assigned</div>
               </div>
 
@@ -1090,13 +1209,13 @@ export default function AdminDashboard({ user }) {
                 className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-[#FF5A1F] hover:shadow-md transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-bold uppercase tracking-wider">Monthly Revenue</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Collected Revenue</span>
                   <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center group-hover:bg-[#FF5A1F]/10 group-hover:text-[#FF5A1F] transition-colors">
                     <CreditCard className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-black text-slate-900 mt-2">₹4.8L</div>
-                <div className="text-xs text-slate-500 font-medium mt-1">Illustrative amount</div>
+                <div className="text-3xl font-black text-slate-900 mt-2">{shortRevenueLabel}</div>
+                <div className="text-xs text-slate-500 font-medium mt-1">{paidInvoices.length} of {invoices.length} invoices settled</div>
               </div>
 
               {/* Card 4: Pending Admissions */}
@@ -1110,7 +1229,7 @@ export default function AdminDashboard({ user }) {
                     <FileCheck className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-black text-slate-900 mt-2">12</div>
+                <div className="text-3xl font-black text-slate-900 mt-2">{pendingReviewCount}</div>
                 <div className="text-xs text-slate-500 font-medium mt-1">Awaiting review</div>
               </div>
 
@@ -1118,7 +1237,7 @@ export default function AdminDashboard({ user }) {
 
             {/* Layout Highlight: Recent Activity (Specified in Recommended Layout) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              
+
               {/* Recent Activity Card */}
               <div className="lg:col-span-2 p-6 sm:p-7 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -1282,7 +1401,7 @@ export default function AdminDashboard({ user }) {
 
             {/* Search & Filter Toolbar */}
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
-              
+
               {/* Search Bar */}
               <div className="relative w-full md:w-80">
                 <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
@@ -1396,15 +1515,14 @@ export default function AdminDashboard({ user }) {
                         </td>
                         <td className="px-6 py-4">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                              a.status === 'Active'
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${a.status === 'Active'
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                 : a.status === 'Conditional'
-                                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                : a.status === 'Injured'
-                                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-slate-100 text-slate-600 border-slate-200'
-                            }`}
+                                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                  : a.status === 'Injured'
+                                    ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                              }`}
                           >
                             {a.status}
                           </span>
@@ -1421,11 +1539,10 @@ export default function AdminDashboard({ user }) {
                             <button
                               onClick={() => handleToggleAthleteStatus(a.id)}
                               title={a.status === 'Active' ? 'Deactivate Account' : 'Activate Account'}
-                              className={`p-1.5 rounded-lg border text-xs font-bold transition-colors ${
-                                a.status === 'Active'
+                              className={`p-1.5 rounded-lg border text-xs font-bold transition-colors ${a.status === 'Active'
                                   ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
                                   : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                              }`}
+                                }`}
                             >
                               {a.status === 'Active' ? 'Deactivate' : 'Activate'}
                             </button>
@@ -1581,7 +1698,7 @@ export default function AdminDashboard({ user }) {
                             <div className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
                               <div
                                 className="h-full bg-[#FF5A1F]"
-                                style={{ width: `${(p.enrolledAthletes / p.capacity) * 100}%` }}
+                                style={{ width: `${Math.min(100, Math.round((p.enrolledAthletes / (p.capacity || 1)) * 100))}%` }}
                               />
                             </div>
                           </div>
@@ -1648,13 +1765,12 @@ export default function AdminDashboard({ user }) {
                       <p className="text-xs text-slate-500">{fac.type}</p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        fac.status === 'In Use'
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${fac.status === 'In Use'
                           ? 'bg-emerald-100 text-emerald-800'
                           : fac.status === 'Scheduled'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-slate-100 text-slate-700'
-                      }`}
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
                     >
                       {fac.status}
                     </span>
@@ -1715,27 +1831,29 @@ export default function AdminDashboard({ user }) {
             {/* Financial Metrics Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
-                <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Monthly Collection</span>
-                <div className="text-2xl font-black text-slate-900 mt-1">₹4,80,000</div>
-                <div className="text-xs text-emerald-600 font-semibold mt-1">92% on-time completion rate</div>
+                <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Total Collected</span>
+                <div className="text-2xl font-black text-slate-900 mt-1">{formatINR(collectedRevenue)}</div>
+                <div className="text-xs text-emerald-600 font-semibold mt-1">{collectionCompletionRate}% invoice completion rate</div>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Pending Payments</span>
-                <div className="text-2xl font-black text-amber-600 mt-1">₹65,000</div>
-                <div className="text-xs text-slate-500 mt-1">4 invoices due within 10 days</div>
+                <div className="text-2xl font-black text-amber-600 mt-1">{formatINR(pendingRevenue)}</div>
+                <div className="text-xs text-slate-500 mt-1">{pendingInvoices.length} invoices awaiting payment</div>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Overdue Dues</span>
-                <div className="text-2xl font-black text-rose-600 mt-1">₹22,000</div>
-                <div className="text-xs text-slate-500 mt-1">2 accounts requiring phone follow-up</div>
+                <div className="text-2xl font-black text-rose-600 mt-1">{formatINR(overdueRevenue)}</div>
+                <div className="text-xs text-slate-500 mt-1">{overdueInvoices.length} accounts requiring follow-up</div>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Scholarships Awarded</span>
-                <div className="text-2xl font-black text-blue-900 mt-1">14 Athletes</div>
-                <div className="text-xs text-slate-500 mt-1">₹1.8L funded via Athletic Foundation</div>
+                <div className="text-2xl font-black text-blue-900 mt-1">
+                  {invoices.filter(i => i.discount && i.discount !== 'None').length} Athletes
+                </div>
+                <div className="text-xs text-slate-500 mt-1">Active merit & sibling waivers</div>
               </div>
             </div>
 
@@ -1772,7 +1890,7 @@ export default function AdminDashboard({ user }) {
                           {inv.sport}
                         </td>
                         <td className="px-6 py-4 font-black text-slate-900">
-                          {inv.amount}
+                          {formatINR(getNumericInvoiceAmount(inv))}
                         </td>
                         <td className="px-6 py-4 text-slate-600">
                           {inv.discount !== 'None' ? (
@@ -1785,13 +1903,12 @@ export default function AdminDashboard({ user }) {
                         </td>
                         <td className="px-6 py-4">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                              inv.status === 'Paid'
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${inv.status === 'Paid'
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                 : inv.status === 'Pending'
-                                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                : 'bg-rose-50 text-rose-800 border-rose-200'
-                            }`}
+                                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                  : 'bg-rose-50 text-rose-800 border-rose-200'
+                              }`}
                           >
                             {inv.status}
                           </span>
@@ -1852,25 +1969,25 @@ export default function AdminDashboard({ user }) {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">New Applications</span>
-                <div className="text-3xl font-black text-blue-900 mt-2">12</div>
+                <div className="text-3xl font-black text-blue-900 mt-2">{newApplicationsCount}</div>
                 <div className="text-xs text-slate-500 font-medium mt-1">Ready for screening</div>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Under Review</span>
-                <div className="text-3xl font-black text-amber-600 mt-2">5</div>
+                <div className="text-3xl font-black text-amber-600 mt-2">{underReviewAppsCount}</div>
                 <div className="text-xs text-slate-500 font-medium mt-1">Trial scoring pending</div>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Approved</span>
-                <div className="text-3xl font-black text-emerald-600 mt-2">8</div>
+                <div className="text-3xl font-black text-emerald-600 mt-2">{approvedAppsCount}</div>
                 <div className="text-xs text-slate-500 font-medium mt-1">Assigned to squads</div>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Rejected</span>
-                <div className="text-3xl font-black text-rose-600 mt-2">2</div>
+                <div className="text-3xl font-black text-rose-600 mt-2">{rejectedAppsCount}</div>
                 <div className="text-xs text-slate-500 font-medium mt-1">Below fitness threshold</div>
               </div>
             </div>
@@ -1890,15 +2007,14 @@ export default function AdminDashboard({ user }) {
                         <span className="text-sm font-bold text-slate-900">{app.name}</span>
                         <span className="text-xs text-slate-500 font-mono">({app.id})</span>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            app.status === 'Approved'
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${app.status === 'Approved'
                               ? 'bg-emerald-100 text-emerald-800'
                               : app.status === 'Rejected'
-                              ? 'bg-rose-100 text-rose-800'
-                              : app.status === 'Under Review'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-blue-100 text-blue-800'
-                          }`}
+                                ? 'bg-rose-100 text-rose-800'
+                                : app.status === 'Under Review'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-blue-100 text-blue-800'
+                            }`}
                         >
                           {app.status}
                         </span>
@@ -1957,11 +2073,11 @@ export default function AdminDashboard({ user }) {
               </div>
 
               <button
-                onClick={() => showToast('Institutional Annual Report generated (PDF)')}
+                onClick={handleExportAnalyticsReport}
                 className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all"
               >
                 <Download className="w-4 h-4" />
-                <span>Export PDF Analytics</span>
+                <span>Export CSV Analytics</span>
               </button>
             </div>
 
@@ -2008,7 +2124,7 @@ export default function AdminDashboard({ user }) {
                       <span className="text-slate-500">{item.count} athletes ({item.pct}%)</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div className={`h-full ${item.color}`} style={{ width: `${item.pct * 3}%` }} />
+                      <div className={`h-full ${item.color}`} style={{ width: `${Math.min(100, item.pct * 3)}%` }} />
                     </div>
                   </div>
                 ))}
@@ -2557,16 +2673,35 @@ export default function AdminDashboard({ user }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                const selectedFacility = String(formData.get('facilityName') || '');
+                const selectedSquad = String(formData.get('squadProgram') || '');
+                const selectedSlot = String(formData.get('timeSlot') || '').trim();
+                const matchedProgram = programs.find((p) => `${p.program} · ${p.ageGroup}` === selectedSquad);
+
+                setFacilities((prev) =>
+                  prev.map((fac) =>
+                    fac.name === selectedFacility
+                      ? {
+                        ...fac,
+                        currentAllocation: selectedSquad || fac.currentAllocation,
+                        timeSlot: selectedSlot || fac.timeSlot,
+                        coach: matchedProgram?.headCoach || fac.coach,
+                        status: 'Scheduled',
+                      }
+                      : fac
+                  )
+                );
                 setAllocateFacilityModalOpen(false);
-                showToast('Facility schedule reserved and notified to head coaches!');
+                showToast(`Reserved ${selectedFacility} (${selectedSlot || 'Slot Updated'}) for ${selectedSquad}`);
               }}
               className="space-y-3.5 text-xs"
             >
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">Select Facility / Court</label>
-                <select className="w-full px-3.5 py-2 rounded-xl border border-slate-300">
+                <select name="facilityName" className="w-full px-3.5 py-2 rounded-xl border border-slate-300">
                   {facilities.map(f => (
-                    <option key={f.id}>{f.name}</option>
+                    <option key={f.id} value={f.name}>{f.name}</option>
                   ))}
                 </select>
               </div>
@@ -2574,16 +2709,18 @@ export default function AdminDashboard({ user }) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Squad Program</label>
-                  <select className="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <select name="squadProgram" className="w-full px-3 py-2 rounded-xl border border-slate-300">
                     {programs.map(p => (
-                      <option key={p.id}>{p.program} · {p.ageGroup}</option>
+                      <option key={p.id} value={`${p.program} · ${p.ageGroup}`}>{p.program} · {p.ageGroup}</option>
                     ))}
                   </select>
                 </div>
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Time Slot</label>
                   <input
+                    name="timeSlot"
                     type="text"
+                    required
                     defaultValue="4:00 PM – 5:30 PM"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300"
                   />

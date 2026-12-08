@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   register,
   login,
+  googleAuth,
   getMe,
   forgotPassword,
   getAllUsers,
@@ -14,6 +15,7 @@ const { verifyToken, checkRole } = require('../middleware/auth');
 // Public authentication routes
 router.post('/register', register);
 router.post('/login', login);
+router.post('/google', googleAuth);
 router.post('/forgot-password', forgotPassword);
 
 // Authenticated user session

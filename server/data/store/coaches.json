@@ -1,0 +1,80 @@
+[
+  {
+    "id": "COACH-01",
+    "name": "Coach David Miller",
+    "sport": "Football & Tennis",
+    "assignedTeam": "Football · U-16",
+    "experience": "12 Years",
+    "qualification": "UEFA A License · PTR Master Pro",
+    "athletesCount": 32,
+    "availability": "Mon - Fri (8:00 AM - 6:00 PM)",
+    "sessionsCompleted": 148,
+    "rating": 4.9,
+    "status": "Active"
+  },
+  {
+    "id": "COACH-02",
+    "name": "Coach Rajesh Sharma",
+    "sport": "Cricket",
+    "assignedTeam": "Cricket · U-18",
+    "experience": "15 Years",
+    "qualification": "BCCI Level 3 High Performance Coach",
+    "athletesCount": 28,
+    "availability": "Tue - Sat (7:00 AM - 5:30 PM)",
+    "sessionsCompleted": 162,
+    "rating": 4.8,
+    "status": "Active"
+  },
+  {
+    "id": "COACH-03",
+    "name": "Coach Sarah Jenkins",
+    "sport": "Basketball",
+    "assignedTeam": "Basketball · U-14",
+    "experience": "8 Years",
+    "qualification": "FIBA Level 2 Certified Coach",
+    "athletesCount": 24,
+    "availability": "Mon - Sat (2:00 PM - 7:00 PM)",
+    "sessionsCompleted": 120,
+    "rating": 4.9,
+    "status": "Active"
+  },
+  {
+    "id": "COACH-04",
+    "name": "Coach Carlos Ortiz",
+    "sport": "Tennis",
+    "assignedTeam": "Tennis · U-16",
+    "experience": "11 Years",
+    "qualification": "ITF Level 3 · ATP Certified Coach",
+    "athletesCount": 18,
+    "availability": "Mon - Fri (7:00 AM - 4:00 PM)",
+    "sessionsCompleted": 135,
+    "rating": 4.7,
+    "status": "Active"
+  },
+  {
+    "id": "COACH-05",
+    "name": "Coach Elena Rostova",
+    "sport": "Athletics & Sprints",
+    "assignedTeam": "Athletics · Elite",
+    "experience": "14 Years",
+    "qualification": "World Athletics Level 3 High Performance",
+    "athletesCount": 16,
+    "availability": "Mon - Sat (6:00 AM - 12:00 PM)",
+    "sessionsCompleted": 140,
+    "rating": 5,
+    "status": "Active"
+  },
+  {
+    "id": "COACH-06",
+    "name": "Coach Rebecca Vance",
+    "sport": "Swimming & Aquatics",
+    "assignedTeam": "Swimming · Junior",
+    "experience": "9 Years",
+    "qualification": "ASCA Level 4 · FINA Certified",
+    "athletesCount": 20,
+    "availability": "Mon - Fri (6:00 AM - 1:00 PM)",
+    "sessionsCompleted": 110,
+    "rating": 4.8,
+    "status": "Active"
+  }
+]

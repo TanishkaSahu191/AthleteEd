@@ -14,10 +14,16 @@ export const metadata = {
   },
 };
 
+const themeInitScript = `(function(){try{var s=localStorage.getItem('color-scheme');var m=document.querySelector('meta[name="color-scheme"]');if(m){m.content=(s==='light'||s==='dark')?s:'light dark';}var isDark=(s==='dark')||(!s&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',isDark);}catch(e){}})();`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen flex flex-col bg-[#080E0A] text-white antialiased selection:bg-[#10B981] selection:text-[#080E0A] relative">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#080E0A] dark:text-white antialiased transition-colors duration-200 relative">
         <AuthProvider>
           <Sports3DCanvas />
           <ScrollAnimationManager />

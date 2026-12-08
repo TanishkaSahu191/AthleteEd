@@ -1,0 +1,18 @@
+const mongoose = require('mongoose');
+
+const invoiceSchema = new mongoose.Schema({
+  id: { type: String, required: true, unique: true },
+  athlete: { type: String, required: true },
+  studentId: { type: String },
+  sport: { type: String },
+  amount: { type: Number, required: true },
+  term: { type: String },
+  status: { type: String, enum: ['Pending', 'Paid', 'Overdue'], default: 'Pending' },
+  dueDate: { type: String },
+  paidDate: { type: String, default: null },
+  paymentMethod: { type: String },
+  transactionRef: { type: String },
+  discount: { type: String, default: 'None' }
+}, { strict: false, id: false, versionKey: false });
+
+module.exports = mongoose.models.Invoice || mongoose.model('Invoice', invoiceSchema);

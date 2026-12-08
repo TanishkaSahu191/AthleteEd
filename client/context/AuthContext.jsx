@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { loginUser, registerUser, getAuthMe } from '../lib/api';
+import { loginUser, registerUser, googleLoginUser, getAuthMe } from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -80,9 +80,18 @@ export function AuthProvider({ children }) {
     throw new Error(data?.message || 'Authentication failed');
   };
 
-  // Sign up handler (always enforces student default on backend)
-  const signup = async (name, email, password) => {
-    const data = await registerUser({ name, email, password });
+  // Sign up handler (always enforces student default on backend; supports object or positional args)
+  const signup = async (nameOrPayload, emailArg, passwordArg) => {
+    const payload =
+      typeof nameOrPayload === 'object' && nameOrPayload !== null
+        ? {
+            name: nameOrPayload.name,
+            email: nameOrPayload.email,
+            password: nameOrPayload.password
+          }
+        : { name: nameOrPayload, email: emailArg, password: passwordArg };
+
+    const data = await registerUser(payload);
     if (data?.token && data?.user) {
       localStorage.setItem('athleteed_token', data.token);
       localStorage.setItem('athleteed_user', JSON.stringify(data.user));
@@ -91,6 +100,19 @@ export function AuthProvider({ children }) {
       return data;
     }
     throw new Error(data?.message || 'Registration failed');
+  };
+
+  // Google Sign-In handler
+  const loginWithGoogle = async (credential) => {
+    const data = await googleLoginUser(credential);
+    if (data?.token && data?.user) {
+      localStorage.setItem('athleteed_token', data.token);
+      localStorage.setItem('athleteed_user', JSON.stringify(data.user));
+      setToken(data.token);
+      setUser(data.user);
+      return data;
+    }
+    throw new Error(data?.message || 'Google Sign-In failed');
   };
 
   // Logout handler
@@ -126,7 +148,9 @@ export function AuthProvider({ children }) {
         loading,
         isAuthenticated: !!user,
         login,
+        loginWithGoogle,
         signup,
+        register: signup,
         logout,
         refreshUser
       }}

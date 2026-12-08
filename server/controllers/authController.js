@@ -1,9 +1,55 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
-const { users } = require('../data/demoData');
+const StorageEngine = require('../storage/storageEngine');
 const { getDBStatus } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/auth');
+const { logAction } = require('../services/auditService');
+
+function serializeUser(user) {
+  return {
+    id: user.id || user._id,
+    uid: user.uid,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    status: user.status || 'active',
+    approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
+    avatar: user.avatar,
+    studentId: user.studentId || null
+  };
+}
+
+let customGoogleVerifier = null;
+function setGoogleTokenVerifier(fn) {
+  customGoogleVerifier = typeof fn === 'function' ? fn : null;
+}
+
+async function verifyGoogleCredential(credential, clientId) {
+  if (customGoogleVerifier) {
+    return customGoogleVerifier(credential, clientId);
+  }
+  const client = new OAuth2Client(clientId);
+  const ticket = await client.verifyIdToken({
+    idToken: credential,
+    audience: clientId
+  });
+  return ticket.getPayload();
+}
+
+function buildUserQuery(idOrUid, email = null) {
+  const conditions = [{ uid: idOrUid }, { id: idOrUid }];
+  if (mongoose.Types.ObjectId.isValid(idOrUid)) {
+    conditions.unshift({ _id: idOrUid });
+  }
+  if (email) {
+    conditions.push({ email });
+  }
+  return { $or: conditions };
+}
 
 // Generate JWT Helper
 const generateToken = (user) => {
@@ -51,7 +97,7 @@ const register = async (req, res) => {
     if (getDBStatus()) {
       existingUser = await User.findOne({ email: cleanEmail });
     } else {
-      existingUser = users.find(u => u.email.toLowerCase() === cleanEmail);
+      existingUser = StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
     }
 
     if (existingUser) {
@@ -89,9 +135,9 @@ const register = async (req, res) => {
     if (getDBStatus()) {
       createdUser = await User.create(newUserData);
     } else {
-      users.push(newUserData);
-      createdUser = newUserData;
+      createdUser = StorageEngine.addUser(newUserData);
     }
+    await logAction(createdUser.name, `Registered new student account (${createdUser.email})`, 'Authentication');
 
     const token = generateToken(createdUser);
 
@@ -139,7 +185,7 @@ const login = async (req, res) => {
     if (getDBStatus()) {
       user = await User.findOne({ email: cleanEmail });
     } else {
-      user = users.find(u => u.email.toLowerCase() === cleanEmail);
+      user = StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
     }
 
     if (!user) {
@@ -193,10 +239,10 @@ const getMe = async (req, res) => {
 
     let user = null;
     if (getDBStatus()) {
-      user = await User.findOne({ $or: [{ _id: queryId }, { email: queryEmail }, { uid: req.user.uid }] })
+      user = await User.findOne(buildUserQuery(queryId || req.user.uid, queryEmail))
         .select('-passwordHash');
     } else {
-      user = users.find(u => u.id === queryId || u.email.toLowerCase() === queryEmail.toLowerCase());
+      user = StorageEngine.getUsers().find(u => u.id === queryId || u.email.toLowerCase() === queryEmail.toLowerCase());
     }
 
     if (!user) {
@@ -235,7 +281,7 @@ const forgotPassword = async (req, res) => {
     if (getDBStatus()) {
       user = await User.findOne({ email: cleanEmail });
     } else {
-      user = users.find(u => u.email.toLowerCase() === cleanEmail);
+      user = StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
     }
 
     return res.status(200).json({
@@ -256,7 +302,7 @@ const getAllUsers = async (req, res) => {
     if (getDBStatus()) {
       allUsers = await User.find().select('-passwordHash').sort({ createdAt: -1 });
     } else {
-      allUsers = users.map(u => ({
+      allUsers = StorageEngine.getUsers().map(u => ({
         id: u.id,
         uid: u.uid,
         name: u.name,
@@ -301,17 +347,12 @@ const updateUserRole = async (req, res) => {
 
     if (getDBStatus()) {
       updatedUser = await User.findOneAndUpdate(
-        { $or: [{ _id: id }, { uid: id }, { id: id }] },
+        buildUserQuery(id),
         updateData,
         { new: true }
       ).select('-passwordHash');
     } else {
-      const idx = users.findIndex(u => u.id === id || u.uid === id);
-      if (idx !== -1) {
-        users[idx].role = role;
-        if (studentId !== undefined) users[idx].studentId = studentId;
-        updatedUser = users[idx];
-      }
+      updatedUser = StorageEngine.updateUser(id, updateData);
     }
 
     if (!updatedUser) {
@@ -370,16 +411,12 @@ const updateUserApproval = async (req, res) => {
     let updatedUser = null;
     if (getDBStatus()) {
       updatedUser = await User.findOneAndUpdate(
-        { $or: [{ _id: id }, { uid: id }, { id: id }] },
+        buildUserQuery(id),
         updateFields,
         { new: true }
       ).select('-passwordHash');
     } else {
-      const idx = users.findIndex(u => u.id === id || u.uid === id);
-      if (idx !== -1) {
-        Object.assign(users[idx], updateFields);
-        updatedUser = users[idx];
-      }
+      updatedUser = StorageEngine.updateUser(id, updateFields);
     }
 
     if (!updatedUser) {
@@ -399,12 +436,116 @@ const updateUserApproval = async (req, res) => {
   }
 };
 
+// POST /api/v1/auth/google
+// Verifies Google ID token against GOOGLE_CLIENT_ID; new users default strictly to student + pending approval.
+const googleAuth = async (req, res) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      return res.status(503).json({
+        success: false,
+        message: 'Google Sign-In is not configured on the server (GOOGLE_CLIENT_ID missing).'
+      });
+    }
+
+    const { credential } = req.body || {};
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Google ID token credential is required.'
+      });
+    }
+
+    let payload;
+    try {
+      payload = await verifyGoogleCredential(credential, clientId);
+    } catch (verifyErr) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired Google Sign-In token.'
+      });
+    }
+
+    if (!payload || !payload.email || payload.email_verified !== true) {
+      return res.status(401).json({
+        success: false,
+        message: 'Google account email must be verified.'
+      });
+    }
+
+    const cleanEmail = payload.email.trim().toLowerCase();
+    const useMongo = getDBStatus();
+
+    let user = useMongo
+      ? await User.findOne({ email: cleanEmail })
+      : StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
+
+    let isNewUser = false;
+
+    if (!user) {
+      isNewUser = true;
+      const timestamp = Date.now();
+      const newUserData = {
+        id: `usr_student_${timestamp}`,
+        uid: `usr_${timestamp}`,
+        name: (payload.name || cleanEmail.split('@')[0]).trim(),
+        email: cleanEmail,
+        passwordHash: `google_oauth_${crypto.randomBytes(24).toString('hex')}`,
+        role: 'student',
+        status: 'pending',
+        approvalStatus: 'pending',
+        studentId: null,
+        authProvider: 'google',
+        googleSub: payload.sub || null,
+        avatar: payload.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(cleanEmail)}`,
+        createdAt: new Date()
+      };
+
+      user = useMongo
+        ? await User.create(newUserData)
+        : StorageEngine.addUser(newUserData);
+
+      await logAction(
+        user.name,
+        `Registered new student account via Google Sign-In (${user.email})`,
+        'Authentication'
+      );
+    } else {
+      await logAction(
+        user.name,
+        `Signed in via Google OAuth (${user.email})`,
+        'Authentication'
+      );
+    }
+
+    const token = generateToken(user);
+
+    return res.status(isNewUser ? 201 : 200).json({
+      success: true,
+      isNewUser,
+      message: isNewUser
+        ? 'Google account linked. Your student account is pending administrator approval.'
+        : `Welcome back, ${user.name}!`,
+      token,
+      user: serializeUser(user)
+    });
+  } catch (error) {
+    console.error('Google Auth Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Internal error during Google authentication.'
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
+  googleAuth,
   getMe,
   forgotPassword,
   getAllUsers,
   updateUserRole,
-  updateUserApproval
+  updateUserApproval,
+  setGoogleTokenVerifier
 };

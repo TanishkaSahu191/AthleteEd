@@ -284,7 +284,7 @@ export default function Sports3DCanvas() {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-90 transition-opacity duration-700"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-30 dark:opacity-90 transition-opacity duration-700"
     />
   );
 }

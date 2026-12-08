@@ -1,0 +1,136 @@
+[
+  {
+    "id": "app_1001",
+    "studentName": "Rohan Varma",
+    "dob": "2010-06-15",
+    "gender": "Male",
+    "gradeApplying": "Grade 10",
+    "sport": "Tennis",
+    "primaryPosition": "Singles / Baseline Aggressive",
+    "currentRating": "ITF Junior Rank #412 / UTR 10.4",
+    "parentName": "Vikram Varma",
+    "parentEmail": "v.varma@example.com",
+    "parentPhone": "+91 98201 44521",
+    "previousSchool": "International Academy of Delhi",
+    "status": "Under Review",
+    "trialDate": null,
+    "trialLocation": "Center Court Complex",
+    "notes": [
+      {
+        "author": "Director Vance",
+        "text": "Impressive match footage. High academic transcript.",
+        "date": "2026-11-13"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Academic_Transcript_Grade9.pdf",
+        "size": "1.4 MB"
+      },
+      {
+        "name": "ITF_Tournament_Certificates.pdf",
+        "size": "3.2 MB"
+      },
+      {
+        "name": "Medical_Clearance_Fitness.pdf",
+        "size": "0.8 MB"
+      }
+    ],
+    "submittedAt": "2026-11-13T10:15:00Z"
+  },
+  {
+    "id": "app_1002",
+    "studentName": "Chloe Dupont",
+    "dob": "2009-11-04",
+    "gender": "Female",
+    "gradeApplying": "Grade 11",
+    "sport": "Football",
+    "primaryPosition": "Central Attacking Midfielder",
+    "currentRating": "Regional U-17 Selection",
+    "parentName": "Claire Dupont",
+    "parentEmail": "claire.dupont@example.com",
+    "parentPhone": "+33 6 12 34 56 78",
+    "previousSchool": "Lycée Sportif de Lyon",
+    "status": "Trial Scheduled",
+    "trialDate": "2026-11-20T09:00:00Z",
+    "trialLocation": "Pitch 1 (FIFA Quality Pro)",
+    "notes": [
+      {
+        "author": "Coach David Miller",
+        "text": "Trial confirmed with parents for Nov 20 morning session.",
+        "date": "2026-11-14"
+      }
+    ],
+    "documents": [
+      {
+        "name": "School_Report_2025_2026.pdf",
+        "size": "2.1 MB"
+      },
+      {
+        "name": "Highlight_Reel_Link.pdf",
+        "size": "0.2 MB"
+      }
+    ],
+    "submittedAt": "2026-11-12T14:20:00Z"
+  },
+  {
+    "id": "app_1003",
+    "studentName": "Liam O'Connor",
+    "dob": "2011-03-29",
+    "gender": "Male",
+    "gradeApplying": "Grade 9",
+    "sport": "Athletics",
+    "primaryPosition": "400m / 800m Middle Distance",
+    "currentRating": "State Champion U-14",
+    "parentName": "Sean O'Connor",
+    "parentEmail": "s.oconnor@example.com",
+    "parentPhone": "+44 7700 900123",
+    "previousSchool": "St. Jude Grammar School",
+    "status": "Offer Extended",
+    "trialDate": "2026-11-05T10:00:00Z",
+    "trialLocation": "Mondo 8-Lane Track",
+    "notes": [
+      {
+        "author": "Head of Admissions",
+        "text": "Trial score: 94/100. Scholarship offer of 40% approved by committee.",
+        "date": "2026-11-08"
+      }
+    ],
+    "documents": [
+      {
+        "name": "State_Athletics_Times.pdf",
+        "size": "1.1 MB"
+      },
+      {
+        "name": "Standardized_Test_Scores.pdf",
+        "size": "0.9 MB"
+      }
+    ],
+    "submittedAt": "2026-11-01T08:30:00Z"
+  },
+  {
+    "id": "app_1004",
+    "studentName": "Zainab Al-Mansoor",
+    "dob": "2010-08-21",
+    "gender": "Female",
+    "gradeApplying": "Grade 10",
+    "sport": "Basketball",
+    "primaryPosition": "Point Guard",
+    "currentRating": "National U-16 Squad Member",
+    "parentName": "Tariq Al-Mansoor",
+    "parentEmail": "tariq.m@example.com",
+    "parentPhone": "+971 50 123 4567",
+    "previousSchool": "Dubai American Academy",
+    "status": "Submitted",
+    "trialDate": null,
+    "trialLocation": "Indoor Arena Court A",
+    "notes": [],
+    "documents": [
+      {
+        "name": "Application_Dossier_2026.pdf",
+        "size": "4.1 MB"
+      }
+    ],
+    "submittedAt": "2026-11-14T11:45:00Z"
+  }
+]

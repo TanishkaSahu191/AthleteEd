@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const studentSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  id: { type: String, unique: true, sparse: true },
+  userId: { type: String },
   name: { type: String, required: true },
   admissionNo: { type: String, required: true, unique: true },
   dob: { type: String },
@@ -15,7 +16,8 @@ const studentSchema = new mongoose.Schema({
   academicGPA: { type: String },
   attendanceRate: { type: Number, default: 95.0 },
   fitnessClearance: { type: String, default: 'Cleared' },
-  injuryNotes: { type: String }
-});
+  injuryNotes: { type: String },
+  stats: { type: mongoose.Schema.Types.Mixed }
+}, { strict: false, id: false, versionKey: false });
 
 module.exports = mongoose.models.Student || mongoose.model('Student', studentSchema);

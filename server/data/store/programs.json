@@ -1,0 +1,68 @@
+[
+  {
+    "id": "PROG-01",
+    "program": "Football",
+    "ageGroup": "U-16",
+    "assignedCoach": "Coach David Miller",
+    "enrolledAthletes": 32,
+    "capacity": 36,
+    "venue": "Main Ground Turf (Pitch 1)",
+    "fee": "₹18,000 / term",
+    "status": "Active"
+  },
+  {
+    "id": "PROG-02",
+    "program": "Cricket",
+    "ageGroup": "U-18",
+    "assignedCoach": "Coach Rajesh Sharma",
+    "enrolledAthletes": 28,
+    "capacity": 30,
+    "venue": "Cricket Oval & Nets",
+    "fee": "₹20,000 / term",
+    "status": "Active"
+  },
+  {
+    "id": "PROG-03",
+    "program": "Basketball",
+    "ageGroup": "U-14",
+    "assignedCoach": "Coach Sarah Jenkins",
+    "enrolledAthletes": 24,
+    "capacity": 25,
+    "venue": "Indoor Arena Court 1",
+    "fee": "₹15,000 / term",
+    "status": "Active"
+  },
+  {
+    "id": "PROG-04",
+    "program": "Tennis",
+    "ageGroup": "U-16",
+    "assignedCoach": "Coach Carlos Ortiz",
+    "enrolledAthletes": 18,
+    "capacity": 20,
+    "venue": "Clay Tennis Courts 1-4",
+    "fee": "₹25,000 / term",
+    "status": "Active"
+  },
+  {
+    "id": "PROG-05",
+    "program": "Athletics",
+    "ageGroup": "Elite",
+    "assignedCoach": "Coach Elena Rostova",
+    "enrolledAthletes": 16,
+    "capacity": 20,
+    "venue": "Synthetic 8-Lane Track",
+    "fee": "₹12,000 / term",
+    "status": "Active"
+  },
+  {
+    "id": "PROG-06",
+    "program": "Swimming",
+    "ageGroup": "Junior",
+    "assignedCoach": "Coach Rebecca Vance",
+    "enrolledAthletes": 20,
+    "capacity": 24,
+    "venue": "Olympic Aquatic Center",
+    "fee": "₹16,000 / term",
+    "status": "Active"
+  }
+]

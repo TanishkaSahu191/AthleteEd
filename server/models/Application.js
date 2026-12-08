@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const applicationSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
   studentName: { type: String, required: true },
   dob: { type: String, required: true },
   gender: { type: String },
@@ -14,22 +15,22 @@ const applicationSchema = new mongoose.Schema({
   previousSchool: { type: String },
   status: {
     type: String,
-    enum: ['Submitted', 'Under Review', 'Trial Scheduled', 'Offer Extended', 'Accepted', 'Enrolled', 'Rejected'],
+    enum: ['Submitted', 'Under Review', 'Trial Scheduled', 'Offer Extended', 'Accepted', 'Approved', 'Enrolled', 'Rejected', 'Pending', 'New Applications'],
     default: 'Submitted'
   },
-  trialDate: { type: Date },
+  trialDate: { type: mongoose.Schema.Types.Mixed, default: null },
   trialLocation: { type: String },
   notes: [{
     author: String,
     text: String,
-    date: { type: Date, default: Date.now }
+    date: { type: mongoose.Schema.Types.Mixed }
   }],
   documents: [{
     name: String,
     url: String,
     size: String
   }],
-  submittedAt: { type: Date, default: Date.now }
-});
+  submittedAt: { type: mongoose.Schema.Types.Mixed, default: () => new Date().toISOString() }
+}, { strict: false, id: false, versionKey: false });
 
 module.exports = mongoose.models.Application || mongoose.model('Application', applicationSchema);
