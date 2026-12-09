@@ -1,0 +1,56 @@
+[
+  {
+    "id": "FAC-01",
+    "name": "Main Ground Turf (Pitch 1)",
+    "type": "Outdoor Grass / FIFA Grade",
+    "currentAllocation": "Football · U-16",
+    "coach": "Coach David Miller",
+    "timeSlot": "4:00 PM – 5:30 PM",
+    "status": "In Use"
+  },
+  {
+    "id": "FAC-02",
+    "name": "Indoor Basketball Arena",
+    "type": "Hardwood Court / FIBA Spec",
+    "currentAllocation": "Basketball · U-14",
+    "coach": "Coach Sarah Jenkins",
+    "timeSlot": "2:30 PM – 4:00 PM",
+    "status": "In Use"
+  },
+  {
+    "id": "FAC-03",
+    "name": "Cricket Oval & Practice Nets",
+    "type": "Turf Wickets & 6 Practice Nets",
+    "currentAllocation": "Cricket · U-18",
+    "coach": "Coach Rajesh Sharma",
+    "timeSlot": "4:30 PM – 6:30 PM",
+    "status": "Scheduled"
+  },
+  {
+    "id": "FAC-04",
+    "name": "Olympic Aquatic Center",
+    "type": "50m 10-Lane Heated Pool",
+    "currentAllocation": "Swimming · Junior",
+    "coach": "Coach Rebecca Vance",
+    "timeSlot": "6:00 AM – 7:30 AM",
+    "status": "Available"
+  },
+  {
+    "id": "FAC-05",
+    "name": "Clay Tennis Courts (1–4)",
+    "type": "Red Clay Courts",
+    "currentAllocation": "Tennis · U-16",
+    "coach": "Coach Carlos Ortiz",
+    "timeSlot": "3:30 PM – 5:30 PM",
+    "status": "Scheduled"
+  },
+  {
+    "id": "FAC-06",
+    "name": "High-Performance Gym & Science Lab",
+    "type": "Strength & Conditioning / Cryo",
+    "currentAllocation": "All Squads Recovery",
+    "coach": "Coach Marcus Vance",
+    "timeSlot": "All Day (8:00 AM – 7:00 PM)",
+    "status": "In Use"
+  }
+]

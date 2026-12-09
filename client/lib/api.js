@@ -478,10 +478,27 @@ export async function forgotPasswordApi(email) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
-    return await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || 'Unable to process password reset request.');
+    }
+    return data;
   } catch (err) {
     throw err;
   }
+}
+
+export async function resetPasswordApi(email, token, newPassword) {
+  const res = await fetch(`${API_BASE}/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, token, newPassword })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || 'Unable to reset password.');
+  }
+  return data;
 }
 
 export async function getAllUsersApi() {
@@ -497,10 +514,10 @@ export async function updateUserRoleApi(userId, newRole) {
   return result;
 }
 
-export async function updateUserApprovalApi(userId, approvalStatus, status, studentId) {
+export async function updateUserApprovalApi(userId, approvalStatus, status, studentId, extra = {}) {
   const result = await fetchAPI(`/auth/users/${userId}/approval`, {
     method: 'PATCH',
-    body: JSON.stringify({ approvalStatus, status, studentId })
+    body: JSON.stringify({ approvalStatus, status, studentId, ...extra })
   });
   return result;
 }
@@ -592,6 +609,32 @@ export async function sendInvoiceReminderApi(invoiceId, athleteName) {
 export async function getAcademyAuditLogs() {
   const result = await fetchAPI('/academy/audit');
   return result?.data || [];
+}
+
+export async function getAcademyFacilities() {
+  const result = await fetchAPI('/academy/facilities');
+  return result?.data || [];
+}
+
+export async function updateAcademyFacility(id, updates) {
+  const result = await fetchAPI(`/academy/facilities/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(updates)
+  });
+  return result;
+}
+
+export async function getAcademyTelemetry() {
+  const result = await fetchAPI('/academy/telemetry');
+  return result?.data || [];
+}
+
+export async function logTelemetrySessionApi(payload) {
+  const result = await fetchAPI('/academy/telemetry/sessions', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  return result;
 }
 
 

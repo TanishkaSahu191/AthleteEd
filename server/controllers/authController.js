@@ -6,8 +6,9 @@ const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const StorageEngine = require('../storage/storageEngine');
 const { getDBStatus } = require('../config/db');
-const { JWT_SECRET } = require('../middleware/auth');
+const { JWT_SECRET, buildUserQuery } = require('../middleware/auth');
 const { logAction } = require('../services/auditService');
+const notificationService = require('../services/notificationService');
 
 function serializeUser(user) {
   return {
@@ -19,7 +20,11 @@ function serializeUser(user) {
     status: user.status || 'active',
     approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
     avatar: user.avatar,
-    studentId: user.studentId || null
+    studentId: user.studentId || null,
+    assignedCoachId: user.assignedCoachId || null,
+    assignedCoachName: user.assignedCoachName || null,
+    authProvider: user.authProvider || 'local',
+    createdAt: user.createdAt || null
   };
 }
 
@@ -40,17 +45,6 @@ async function verifyGoogleCredential(credential, clientId) {
   return ticket.getPayload();
 }
 
-function buildUserQuery(idOrUid, email = null) {
-  const conditions = [{ uid: idOrUid }, { id: idOrUid }];
-  if (mongoose.Types.ObjectId.isValid(idOrUid)) {
-    conditions.unshift({ _id: idOrUid });
-  }
-  if (email) {
-    conditions.push({ email });
-  }
-  return { $or: conditions };
-}
-
 // Generate JWT Helper
 const generateToken = (user) => {
   return jwt.sign(
@@ -62,7 +56,9 @@ const generateToken = (user) => {
       role: user.role,
       status: user.status || 'pending',
       approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
-      studentId: user.studentId || null
+      studentId: user.studentId || null,
+      assignedCoachId: user.assignedCoachId || null,
+      assignedCoachName: user.assignedCoachName || null
     },
     JWT_SECRET,
     { expiresIn: '7d' }
@@ -249,19 +245,12 @@ const getMe = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User profile not found.' });
     }
 
+    const token = generateToken(user);
+
     return res.status(200).json({
       success: true,
-      user: {
-        id: user.id || user._id,
-        uid: user.uid,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        status: user.status || 'active',
-        approvalStatus: user.approvalStatus || (user.status === 'active' ? 'approved' : 'pending'),
-        avatar: user.avatar,
-        studentId: user.studentId || null
-      }
+      token,
+      user: serializeUser(user)
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -277,18 +266,112 @@ const forgotPassword = async (req, res) => {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    let user = null;
-    if (getDBStatus()) {
-      user = await User.findOne({ email: cleanEmail });
-    } else {
-      user = StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
+    const useMongo = getDBStatus();
+    const user = useMongo
+      ? await User.findOne({ email: cleanEmail })
+      : StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
+
+    let deliveryMode = null;
+
+    if (user) {
+      const resetToken = crypto.randomBytes(24).toString('hex');
+      const resetTokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
+      const resetTokenExpires = new Date(Date.now() + 30 * 60 * 1000);
+
+      if (useMongo) {
+        await User.updateOne(
+          { email: cleanEmail },
+          { $set: { resetTokenHash, resetTokenExpires } }
+        );
+      } else {
+        StorageEngine.updateUser(user.id || user.uid, {
+          resetTokenHash,
+          resetTokenExpires: resetTokenExpires.toISOString()
+        });
+      }
+
+      const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:3001';
+      const resetUrl = `${clientOrigin}/forgot-password?token=${resetToken}&email=${encodeURIComponent(cleanEmail)}`;
+
+      const emailResult = await notificationService.sendEmail({
+        to: cleanEmail,
+        subject: 'AthleteEd Password Reset Instructions',
+        htmlContent: `<p>Hello ${user.name || 'Athlete'},</p><p>Use the link below within 30 minutes to reset your AthleteEd password:</p><p><a href="${resetUrl}">${resetUrl}</a></p>`
+      });
+      deliveryMode = emailResult?.mode || 'dispatched';
+
+      await logAction(
+        cleanEmail,
+        `Password reset email dispatched (${deliveryMode})`,
+        'Authentication'
+      );
     }
 
     return res.status(200).json({
       success: true,
-      message: user
-        ? `A secure password reset link has been dispatched to ${cleanEmail}.`
-        : 'If an account exists with this email address, a password reset email has been sent.'
+      deliveryMode,
+      message: 'If an account exists with this email address, password recovery instructions have been dispatched.'
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// POST /api/v1/auth/reset-password
+const resetPassword = async (req, res) => {
+  try {
+    const { email, token, newPassword } = req.body || {};
+    if (!email || !token || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email, reset token, and new password are required.'
+      });
+    }
+
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 6 characters long.'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const tokenHash = crypto.createHash('sha256').update(String(token)).digest('hex');
+    const useMongo = getDBStatus();
+
+    const user = useMongo
+      ? await User.findOne({ email: cleanEmail })
+      : StorageEngine.getUsers().find(u => u.email.toLowerCase() === cleanEmail);
+
+    const expiresAt = user?.resetTokenExpires ? new Date(user.resetTokenExpires).getTime() : 0;
+    if (!user || !user.resetTokenHash || user.resetTokenHash !== tokenHash || expiresAt <= Date.now()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired password reset token.'
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
+
+    if (useMongo) {
+      await User.updateOne(
+        { email: cleanEmail },
+        { $set: { passwordHash, resetTokenHash: null, resetTokenExpires: null } }
+      );
+    } else {
+      StorageEngine.updateUser(user.id || user.uid, {
+        passwordHash,
+        resetTokenHash: null,
+        resetTokenExpires: null
+      });
+    }
+
+    await logAction(cleanEmail, 'Completed password reset via recovery token', 'Authentication');
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password updated successfully. You can now sign in with your new password.'
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -303,15 +386,7 @@ const getAllUsers = async (req, res) => {
       allUsers = await User.find().select('-passwordHash').sort({ createdAt: -1 });
     } else {
       allUsers = StorageEngine.getUsers().map(u => ({
-        id: u.id,
-        uid: u.uid,
-        name: u.name,
-        email: u.email,
-        role: u.role,
-        status: u.status || 'active',
-        approvalStatus: u.approvalStatus || (u.status === 'active' ? 'approved' : 'pending'),
-        avatar: u.avatar,
-        studentId: u.studentId || null,
+        ...serializeUser(u),
         sport: u.sport || null,
         gradeLevel: u.gradeLevel || null,
         createdAt: u.createdAt || new Date()
@@ -372,11 +447,11 @@ const updateUserRole = async (req, res) => {
   }
 };
 
-// PATCH /api/v1/auth/users/:id/approval (Admin only - approve/reject account)
+// PATCH /api/v1/auth/users/:id/approval (Admin only - approve/reject account + assign role/coach/studentId)
 const updateUserApproval = async (req, res) => {
   try {
     const { id } = req.params;
-    const { approvalStatus, status, studentId } = req.body;
+    const { approvalStatus, status, role, studentId, assignedCoachId, assignedCoachName } = req.body;
 
     const validApprovals = ['approved', 'pending', 'rejected'];
     if (approvalStatus && !validApprovals.includes(approvalStatus)) {
@@ -394,6 +469,14 @@ const updateUserApproval = async (req, res) => {
       });
     }
 
+    const allowedRoles = ['admin', 'parent', 'student', 'coach', 'teacher', 'warden', 'medical'];
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid role. Allowed roles are: ${allowedRoles.join(', ')}`
+      });
+    }
+
     const updateFields = {};
     if (approvalStatus) {
       updateFields.approvalStatus = approvalStatus;
@@ -406,7 +489,10 @@ const updateUserApproval = async (req, res) => {
       }
     }
     if (status) updateFields.status = status;
+    if (role) updateFields.role = role;
     if (studentId !== undefined) updateFields.studentId = studentId;
+    if (assignedCoachId !== undefined) updateFields.assignedCoachId = assignedCoachId;
+    if (assignedCoachName !== undefined) updateFields.assignedCoachName = assignedCoachName;
 
     let updatedUser = null;
     if (getDBStatus()) {
@@ -426,10 +512,24 @@ const updateUserApproval = async (req, res) => {
       });
     }
 
+    await logAction(
+      req.user?.name || 'Administrator',
+      `Updated user ${updatedUser.email} -> approval: ${updatedUser.approvalStatus}, role: ${updatedUser.role}${updatedUser.assignedCoachName ? `, coach: ${updatedUser.assignedCoachName}` : ''}`,
+      'Access Governance'
+    );
+
+    if (updatedUser.approvalStatus === 'approved' && updatedUser.email) {
+      notificationService.sendEmail({
+        to: updatedUser.email,
+        subject: 'Your AthleteEd Account Has Been Approved',
+        htmlContent: `<p>Welcome ${updatedUser.name},</p><p>Your AthleteEd account is now active (${updatedUser.role.toUpperCase()}).${updatedUser.assignedCoachName ? ` Assigned Coach: <strong>${updatedUser.assignedCoachName}</strong>.` : ''} Sign in or refresh your portal to begin.</p>`
+      }).catch(() => {});
+    }
+
     return res.status(200).json({
       success: true,
       message: `Account for ${updatedUser.name} has been updated to '${updatedUser.approvalStatus}' (${updatedUser.status}).`,
-      user: updatedUser
+      user: serializeUser(updatedUser)
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -544,6 +644,7 @@ module.exports = {
   googleAuth,
   getMe,
   forgotPassword,
+  resetPassword,
   getAllUsers,
   updateUserRole,
   updateUserApproval,

@@ -6,6 +6,8 @@ const Coach = require('../models/Coach');
 const Program = require('../models/Program');
 const AttendanceLog = require('../models/AttendanceLog');
 const AuditLog = require('../models/AuditLog');
+const Facility = require('../models/Facility');
+const TelemetryProfile = require('../models/TelemetryProfile');
 const { logAction } = require('../services/auditService');
 
 function generateUniqueId(prefix, existingItems = [], requestedId = null) {
@@ -251,6 +253,151 @@ exports.getAuditLogs = async (req, res) => {
       ? await AuditLog.find().sort({ timestamp: -1, _id: -1 }).lean()
       : StorageEngine.getAuditLogs();
     res.status(200).json({ success: true, data: logs });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Facilities
+exports.getFacilities = async (req, res) => {
+  try {
+    const facilities = getDBStatus()
+      ? await Facility.find().lean()
+      : StorageEngine.getFacilities();
+    res.status(200).json({ success: true, count: facilities.length, data: facilities });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.updateFacility = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { currentAllocation, coach, timeSlot, status } = req.body || {};
+    const updates = {};
+    if (currentAllocation !== undefined) updates.currentAllocation = currentAllocation;
+    if (coach !== undefined) updates.coach = coach;
+    if (timeSlot !== undefined) updates.timeSlot = timeSlot;
+    if (status !== undefined) updates.status = status;
+
+    const updated = getDBStatus()
+      ? await Facility.findOneAndUpdate({ $or: [{ id }, { name: id }] }, updates, { new: true }).lean()
+      : StorageEngine.updateFacility(id, updates);
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Facility not found' });
+    }
+
+    await logAction(
+      req.user?.name || 'Administrator',
+      `Allocated ${updated.name} (${updated.timeSlot}) to ${updated.currentAllocation}`,
+      'Facilities & Scheduling'
+    );
+
+    res.status(200).json({ success: true, message: 'Facility allocation updated', data: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Telemetry & Performance Profiles
+exports.getTelemetry = async (req, res) => {
+  try {
+    let profiles = getDBStatus()
+      ? await TelemetryProfile.find().lean()
+      : StorageEngine.getTelemetryProfiles();
+
+    if (req.user && ['student', 'parent'].includes(req.user.role)) {
+      profiles = req.user.studentId
+        ? profiles.filter(p => p.athleteId === req.user.studentId || p.id === req.user.studentId)
+        : [];
+    }
+
+    res.status(200).json({ success: true, count: profiles.length, data: profiles });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.logTelemetrySession = async (req, res) => {
+  try {
+    const { profileId, sessionType, status, speed, power, agility, load } = req.body || {};
+    const useMongo = getDBStatus();
+
+    const profiles = useMongo
+      ? await TelemetryProfile.find()
+      : StorageEngine.getTelemetryProfiles();
+
+    let target = profiles.find(p =>
+      (profileId && (p.id === profileId || p.athleteId === profileId)) ||
+      (req.user?.studentId && p.athleteId === req.user.studentId)
+    ) || profiles[0];
+
+    if (!target) {
+      return res.status(404).json({ success: false, message: 'Telemetry profile not found' });
+    }
+
+    if (req.user && ['student', 'parent'].includes(req.user.role)) {
+      if (!req.user.studentId || target.athleteId !== req.user.studentId) {
+        return res.status(403).json({ success: false, message: 'Forbidden: cannot modify another athlete telemetry.' });
+      }
+    }
+
+    const speedVal = Number(speed) || 84;
+    const powerVal = Number(power) || 64;
+    const agilityVal = Number(agility) || 26;
+    const loadVal = Number(load) || 680;
+    const sessionStatus = status || 'Attended';
+    const drillType = sessionType || 'Speed & Agility';
+
+    const iconType = drillType.toLowerCase().includes('strength') ? 'dumbbell'
+      : drillType.toLowerCase().includes('endurance') ? 'bike'
+      : drillType.toLowerCase().includes('power') ? 'zap' : 'activity';
+
+    target.speedSeries = [...(target.speedSeries || []).slice(1), speedVal];
+    target.powerSeries = [...(target.powerSeries || []).slice(1), powerVal];
+    target.agilitySeries = [...(target.agilitySeries || []).slice(1), agilityVal];
+    target.trainingLoad = [...(target.trainingLoad || []).slice(1), { day: 'Today', load: loadVal }];
+    target.recentSessions = [
+      { id: Date.now(), type: drillType, dateTime: 'Just Now', status: sessionStatus, icon: iconType },
+      ...(target.recentSessions || []).slice(0, 3)
+    ];
+
+    const prevKpis = target.kpis || {};
+    target.kpis = {
+      ...prevKpis,
+      trainingLoad: loadVal,
+      attendedSessions: sessionStatus === 'Attended' ? (prevKpis.attendedSessions || 0) + 1 : (prevKpis.attendedSessions || 0),
+      totalSessions: (prevKpis.totalSessions || 0) + 1
+    };
+
+    if (Array.isArray(target.metricBreakdown)) {
+      target.metricBreakdown = target.metricBreakdown.map(item => {
+        if (item.label?.includes('Speed') && speed) return { ...item, value: `${speed} km/h` };
+        if (item.label?.includes('Power') && power) return { ...item, value: `${power} W` };
+        if (item.label?.includes('Agility') && agility) return { ...item, value: `${agility} s` };
+        return item;
+      });
+    }
+
+    if (useMongo) {
+      target.markModified('kpis');
+      target.markModified('trainingLoad');
+      target.markModified('recentSessions');
+      target.markModified('metricBreakdown');
+      await target.save();
+      target = target.toObject();
+    } else {
+      StorageEngine.saveTelemetryProfiles(profiles);
+    }
+
+    await logAction(
+      req.user?.name || 'Coach',
+      `Logged telemetry session (${drillType}, ${loadVal} AU) for ${target.athleteName}`,
+      'Telemetry'
+    );
+
+    res.status(201).json({ success: true, message: 'Telemetry session recorded', data: target });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

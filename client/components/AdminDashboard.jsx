@@ -15,7 +15,11 @@ import {
   sendInvoiceReminderApi,
   getApplications,
   updateApplicationStatus,
-  getAcademyAuditLogs
+  getAcademyAuditLogs,
+  getAllUsersApi,
+  updateUserApprovalApi,
+  getAcademyFacilities,
+  updateAcademyFacility
 } from '../lib/api';
 
 const getNumericInvoiceAmount = (inv) => {
@@ -948,18 +952,23 @@ export default function AdminDashboard({ user }) {
     }
   ]);
 
+  const [usersList, setUsersList] = useState([]);
+  const [userDrafts, setUserDrafts] = useState({});
+
   // Sync persistent backend storage on mount
   useEffect(() => {
     let isMounted = true;
     async function loadLiveData() {
       try {
-        const [liveAthletes, liveCoaches, livePrograms, liveInvoices, liveApps, liveLogs] = await Promise.allSettled([
+        const [liveAthletes, liveCoaches, livePrograms, liveInvoices, liveApps, liveLogs, liveFacilities, liveUsers] = await Promise.allSettled([
           getAcademyAthletes(),
           getAcademyCoaches(),
           getAcademyPrograms(),
           getInvoicesList(),
           getApplications(),
-          getAcademyAuditLogs()
+          getAcademyAuditLogs(),
+          getAcademyFacilities(),
+          getAllUsersApi()
         ]);
 
         if (!isMounted) return;
@@ -975,6 +984,12 @@ export default function AdminDashboard({ user }) {
         }
         if (liveInvoices.status === 'fulfilled' && Array.isArray(liveInvoices.value) && liveInvoices.value.length > 0) {
           setInvoices(liveInvoices.value);
+        }
+        if (liveFacilities.status === 'fulfilled' && Array.isArray(liveFacilities.value) && liveFacilities.value.length > 0) {
+          setFacilities(liveFacilities.value);
+        }
+        if (liveUsers.status === 'fulfilled' && Array.isArray(liveUsers.value)) {
+          setUsersList(liveUsers.value);
         }
         if (liveApps.status === 'fulfilled' && Array.isArray(liveApps.value) && liveApps.value.length > 0) {
           setApplications(
@@ -1019,6 +1034,45 @@ export default function AdminDashboard({ user }) {
   const approvedAppsCount = applications.filter(a => a.status === 'Approved' || a.status === 'Offer Extended').length;
   const rejectedAppsCount = applications.filter(a => a.status === 'Rejected').length;
   const pendingReviewCount = newApplicationsCount + underReviewAppsCount;
+  const pendingUsersCount = usersList.filter(u => (u.approvalStatus || 'pending') === 'pending').length;
+
+  const handleUserApprovalDecision = async (targetUser, approvalStatus) => {
+    const userKey = targetUser.uid || targetUser.id;
+    const draft = userDrafts[userKey] || {};
+    const selectedRole = draft.role || targetUser.role || 'student';
+    const selectedCoachId = draft.assignedCoachId !== undefined ? draft.assignedCoachId : (targetUser.assignedCoachId || '');
+    const matchedCoach = coaches.find(c => c.id === selectedCoachId);
+    const assignedCoachName = selectedCoachId ? (matchedCoach?.name || targetUser.assignedCoachName || null) : null;
+    const linkedStudentId = draft.studentId !== undefined ? draft.studentId : (targetUser.studentId || '');
+
+    try {
+      const res = await updateUserApprovalApi(
+        userKey,
+        approvalStatus,
+        approvalStatus === 'approved' ? 'active' : approvalStatus === 'rejected' ? 'suspended' : 'pending',
+        linkedStudentId || null,
+        {
+          role: selectedRole,
+          assignedCoachId: selectedCoachId || null,
+          assignedCoachName
+        }
+      );
+
+      if (res?.user) {
+        setUsersList(prev =>
+          prev.map(u => ((u.uid || u.id) === userKey ? { ...u, ...res.user } : u))
+        );
+      }
+      showToast(
+        approvalStatus === 'approved'
+          ? `Approved ${targetUser.name} (${selectedRole})${assignedCoachName ? ` with ${assignedCoachName}` : ''}!`
+          : `Updated ${targetUser.name} to ${approvalStatus}`
+      );
+      getAcademyAuditLogs().then(logs => { if (logs.length) setAuditLogs(logs); }).catch(() => {});
+    } catch (err) {
+      showToast(err.message || 'Unable to update user approval.');
+    }
+  };
 
   const shortRevenueLabel = collectedRevenue >= 100000
     ? `₹${(collectedRevenue / 100000).toFixed(1)}L`
@@ -1064,6 +1118,7 @@ export default function AdminDashboard({ user }) {
               { name: 'Schedule & Facilities', icon: Calendar },
               { name: 'Fees & Payments', icon: CreditCard, badge: shortRevenueLabel },
               { name: 'Admissions', icon: FileCheck, badge: `${pendingReviewCount} Open` },
+              { name: 'User Approvals', icon: ShieldAlert, badge: pendingUsersCount > 0 ? `${pendingUsersCount} Pending` : String(usersList.length) },
               { name: 'Reports & Analytics', icon: BarChart3 },
               { name: 'Settings', icon: Settings }
             ].map(item => {
@@ -2208,6 +2263,156 @@ export default function AdminDashboard({ user }) {
           </div>
         )}
 
+        {/* ========================================================
+            TAB 10: USER APPROVALS & COACH ASSIGNMENT
+            ======================================================== */}
+        {activeTab === 'User Approvals' && (
+          <div className="space-y-6 animate-in fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+              <div>
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">User Access Approvals &amp; Coach Linking</h2>
+                <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                  Review Google &amp; email self-registrations, assign head coaches, link student dossiers, and unlock portal access.
+                </p>
+              </div>
+              <button
+                onClick={async () => {
+                  const refreshed = await getAllUsersApi();
+                  setUsersList(refreshed);
+                  showToast(`Refreshed ${refreshed.length} account records`);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all"
+              >
+                Refresh Accounts
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Review</span>
+                <div className="text-3xl font-black text-amber-600 mt-2">{pendingUsersCount}</div>
+              </div>
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Approved &amp; Active</span>
+                <div className="text-3xl font-black text-emerald-600 mt-2">
+                  {usersList.filter(u => u.approvalStatus === 'approved').length}
+                </div>
+              </div>
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Google Sign-Ins</span>
+                <div className="text-3xl font-black text-blue-700 mt-2">
+                  {usersList.filter(u => u.authProvider === 'google').length}
+                </div>
+              </div>
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Accounts</span>
+                <div className="text-3xl font-black text-slate-900 mt-2">{usersList.length}</div>
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-900">Registered Accounts Queue</h3>
+                <span className="text-xs text-slate-400">Pending requests listed first</span>
+              </div>
+
+              <div className="divide-y divide-slate-100">
+                {[...usersList]
+                  .sort((a, b) => {
+                    const aPend = (a.approvalStatus || 'pending') === 'pending' ? 0 : 1;
+                    const bPend = (b.approvalStatus || 'pending') === 'pending' ? 0 : 1;
+                    return aPend - bPend;
+                  })
+                  .map(u => {
+                    const userKey = u.uid || u.id;
+                    const draft = userDrafts[userKey] || {};
+                    const currentRole = draft.role || u.role || 'student';
+                    const currentCoachId = draft.assignedCoachId !== undefined ? draft.assignedCoachId : (u.assignedCoachId || '');
+                    const currentStudentId = draft.studentId !== undefined ? draft.studentId : (u.studentId || '');
+                    const approval = u.approvalStatus || 'pending';
+
+                    return (
+                      <div key={userKey} className="p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:bg-slate-50/60">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-bold text-slate-900">{u.name}</span>
+                            <span className="text-xs font-mono text-slate-500">{u.email}</span>
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                              approval === 'approved'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : approval === 'rejected'
+                                ? 'bg-rose-100 text-rose-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {approval}
+                            </span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 uppercase">
+                              {u.authProvider === 'google' ? 'Google OAuth' : 'Email'}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            UID: <span className="font-mono">{u.uid}</span>
+                            {u.assignedCoachName ? ` · Assigned Coach: ${u.assignedCoachName}` : ''}
+                            {u.studentId ? ` · Linked Dossier: ${u.studentId}` : ''}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <select
+                            aria-label={`Role for ${u.name}`}
+                            value={currentRole}
+                            onChange={(e) => setUserDrafts(prev => ({ ...prev, [userKey]: { ...prev[userKey], role: e.target.value } }))}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800"
+                          >
+                            {['student', 'parent', 'coach', 'medical', 'teacher', 'warden', 'admin'].map(r => (
+                              <option key={r} value={r}>{r}</option>
+                            ))}
+                          </select>
+
+                          <select
+                            aria-label={`Assign coach for ${u.name}`}
+                            value={currentCoachId}
+                            onChange={(e) => setUserDrafts(prev => ({ ...prev, [userKey]: { ...prev[userKey], assignedCoachId: e.target.value } }))}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800"
+                          >
+                            <option value="">No Coach Assigned</option>
+                            {coaches.map(c => (
+                              <option key={c.id} value={c.id}>{c.name} ({c.sport})</option>
+                            ))}
+                          </select>
+
+                          <input
+                            type="text"
+                            placeholder="Student ID (e.g. stu_101)"
+                            value={currentStudentId}
+                            onChange={(e) => setUserDrafts(prev => ({ ...prev, [userKey]: { ...prev[userKey], studentId: e.target.value } }))}
+                            className="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-800"
+                          />
+
+                          <button
+                            onClick={() => handleUserApprovalDecision(u, 'approved')}
+                            className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs"
+                          >
+                            Approve &amp; Save
+                          </button>
+
+                          {approval !== 'rejected' && u.role !== 'admin' && (
+                            <button
+                              onClick={() => handleUserApprovalDecision(u, 'rejected')}
+                              className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold"
+                            >
+                              Reject
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+          </div>
+        )}
+
       </main>
 
       {/* ========================================================
@@ -2671,13 +2876,15 @@ export default function AdminDashboard({ user }) {
             </div>
 
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 const formData = new FormData(e.currentTarget);
                 const selectedFacility = String(formData.get('facilityName') || '');
                 const selectedSquad = String(formData.get('squadProgram') || '');
                 const selectedSlot = String(formData.get('timeSlot') || '').trim();
                 const matchedProgram = programs.find((p) => `${p.program} · ${p.ageGroup}` === selectedSquad);
+                const matchedFacility = facilities.find((f) => f.name === selectedFacility);
+                const nextCoach = matchedProgram?.assignedCoach || matchedProgram?.headCoach || matchedFacility?.coach;
 
                 setFacilities((prev) =>
                   prev.map((fac) =>
@@ -2686,12 +2893,25 @@ export default function AdminDashboard({ user }) {
                         ...fac,
                         currentAllocation: selectedSquad || fac.currentAllocation,
                         timeSlot: selectedSlot || fac.timeSlot,
-                        coach: matchedProgram?.headCoach || fac.coach,
+                        coach: nextCoach || fac.coach,
                         status: 'Scheduled',
                       }
                       : fac
                   )
                 );
+
+                try {
+                  await updateAcademyFacility(matchedFacility?.id || selectedFacility, {
+                    currentAllocation: selectedSquad || matchedFacility?.currentAllocation,
+                    timeSlot: selectedSlot || matchedFacility?.timeSlot,
+                    coach: nextCoach,
+                    status: 'Scheduled',
+                  });
+                  getAcademyAuditLogs().then(logs => { if (logs.length) setAuditLogs(logs); }).catch(() => {});
+                } catch (err) {
+                  // Optimistic local state preserved on network error
+                }
+
                 setAllocateFacilityModalOpen(false);
                 showToast(`Reserved ${selectedFacility} (${selectedSlot || 'Slot Updated'}) for ${selectedSquad}`);
               }}

@@ -130,6 +130,177 @@ const defaultAuditLogs = [
   { id: 'AUD-01', timestamp: new Date().toISOString(), actor: 'Admin', action: 'System Initialized & Permanent Storage Mounted', category: 'System' }
 ];
 
+const defaultFacilities = [
+  { id: 'FAC-01', name: 'Main Ground Turf (Pitch 1)', type: 'Outdoor Grass / FIFA Grade', currentAllocation: 'Football · U-16', coach: 'Coach David Miller', timeSlot: '4:00 PM – 5:30 PM', status: 'In Use' },
+  { id: 'FAC-02', name: 'Indoor Basketball Arena', type: 'Hardwood Court / FIBA Spec', currentAllocation: 'Basketball · U-14', coach: 'Coach Sarah Jenkins', timeSlot: '2:30 PM – 4:00 PM', status: 'In Use' },
+  { id: 'FAC-03', name: 'Cricket Oval & Practice Nets', type: 'Turf Wickets & 6 Practice Nets', currentAllocation: 'Cricket · U-18', coach: 'Coach Rajesh Sharma', timeSlot: '4:30 PM – 6:30 PM', status: 'Scheduled' },
+  { id: 'FAC-04', name: 'Olympic Aquatic Center', type: '50m 10-Lane Heated Pool', currentAllocation: 'Swimming · Junior', coach: 'Coach Rebecca Vance', timeSlot: '6:00 AM – 7:30 AM', status: 'Available' },
+  { id: 'FAC-05', name: 'Clay Tennis Courts (1–4)', type: 'Red Clay Courts', currentAllocation: 'Tennis · U-16', coach: 'Coach Carlos Ortiz', timeSlot: '3:30 PM – 5:30 PM', status: 'Scheduled' },
+  { id: 'FAC-06', name: 'High-Performance Gym & Science Lab', type: 'Strength & Conditioning / Cryo', currentAllocation: 'All Squads Recovery', coach: 'Coach Marcus Vance', timeSlot: 'All Day (8:00 AM – 7:00 PM)', status: 'In Use' }
+];
+
+const defaultTelemetryProfiles = [
+  {
+    id: 'TEL-101',
+    athleteId: 'stu_101',
+    athleteName: 'Aarav Sharma',
+    sport: 'Football',
+    team: 'Football · U-16',
+    age: 15,
+    jersey: '10',
+    attendance: 96,
+    metrics: { sprint: '4.82s (40m)', accuracy: '84%', stamina: '88 VO2' },
+    sportMetrics: {
+      Football: { m1: '4.82s (40m)', m2: '84%', m3: '88 VO2', trend: '+4.2%' },
+      Cricket: { m1: '54.2 avg', m2: '136 km/h', m3: '94%', trend: '+6.1%' },
+      Basketball: { m1: '58%', m2: '31.2 in', m3: '7.8 APG', trend: '+5.3%' },
+      Athletics: { m1: '10.94s', m2: '15.8 km', m3: '0.141s', trend: '+4.4%' }
+    },
+    observation: 'Elite acceleration on transition attacks. Clinical in 1v1 finishing inside the penalty box.',
+    goals: 'Improve weak-foot shot power and defensive pressing intensity.',
+    kpis: { attendanceRate: 92, attendedSessions: 22, totalSessions: 24, performanceScore: 85, performanceChange: 8, trainingLoad: 620, loadChange: 12, wellnessScore: 7.8, wellnessStatus: 'Good' },
+    speedSeries: [78, 83, 80, 82, 85, 77, 86],
+    powerSeries: [46, 60, 62, 59, 68, 56, 64],
+    agilitySeries: [23, 25, 27, 24, 28, 25, 27],
+    trainingLoad: [
+      { day: 'May 12', load: 450 }, { day: 'May 13', load: 620 }, { day: 'May 14', load: 510 },
+      { day: 'May 15', load: 700 }, { day: 'May 16', load: 880 }, { day: 'May 17', load: 650 }, { day: 'May 18', load: 620 }
+    ],
+    metricBreakdown: [
+      { label: 'Top Speed', value: '31.4 km/h', change: '+5%', isPositive: true },
+      { label: 'Average Power', value: '618 W', change: '+7%', isPositive: true },
+      { label: 'Agility (5-10-5)', value: '4.32 s', change: '-3%', isPositive: true },
+      { label: 'Endurance Index', value: '79', change: '+4%', isPositive: true },
+      { label: 'Sprint Recovery', value: '18 s', change: '-2%', isPositive: true }
+    ],
+    recentSessions: [
+      { id: 1, type: 'Strength Training', dateTime: 'May 18, 2024 • 09:00 AM', status: 'Attended', icon: 'dumbbell' },
+      { id: 2, type: 'Speed & Agility', dateTime: 'May 16, 2024 • 04:00 PM', status: 'Attended', icon: 'activity' },
+      { id: 3, type: 'Endurance Training', dateTime: 'May 15, 2024 • 09:00 AM', status: 'Attended', icon: 'bike' },
+      { id: 4, type: 'Power Training', dateTime: 'May 13, 2024 • 04:00 PM', status: 'Missed', icon: 'zap' }
+    ]
+  },
+  {
+    id: 'TEL-102',
+    athleteId: 'stu_102',
+    athleteName: 'Rohan Verma',
+    sport: 'Football',
+    team: 'Football · U-16',
+    age: 15,
+    jersey: '08',
+    attendance: 92,
+    metrics: { sprint: '5.01s (40m)', accuracy: '89%', stamina: '91 VO2' },
+    sportMetrics: {
+      Football: { m1: '5.01s (40m)', m2: '89%', m3: '91 VO2', trend: '+4.8%' },
+      Cricket: { m1: '49.8 avg', m2: '131 km/h', m3: '93%', trend: '+4.5%' },
+      Basketball: { m1: '54%', m2: '29.8 in', m3: '6.9 APG', trend: '+4.7%' },
+      Athletics: { m1: '11.12s', m2: '15.2 km', m3: '0.144s', trend: '+3.9%' }
+    },
+    observation: 'Playmaker with exceptional spatial vision and through-ball distribution.',
+    goals: 'Increase physical strength for midfield duel retention.',
+    kpis: { attendanceRate: 96, attendedSessions: 23, totalSessions: 24, performanceScore: 89, performanceChange: 10, trainingLoad: 645, loadChange: 9, wellnessScore: 8.4, wellnessStatus: 'Peak' },
+    speedSeries: [82, 85, 84, 86, 89, 84, 90],
+    powerSeries: [52, 62, 66, 63, 71, 61, 69],
+    agilitySeries: [25, 26, 28, 27, 30, 28, 31],
+    trainingLoad: [
+      { day: 'May 12', load: 500 }, { day: 'May 13', load: 640 }, { day: 'May 14', load: 590 },
+      { day: 'May 15', load: 730 }, { day: 'May 16', load: 810 }, { day: 'May 17', load: 670 }, { day: 'May 18', load: 645 }
+    ]
+  },
+  {
+    id: 'TEL-103',
+    athleteId: 'stu_103',
+    athleteName: 'Kabir Patel',
+    sport: 'Football',
+    team: 'Football · U-16',
+    age: 16,
+    jersey: '07',
+    attendance: 94,
+    metrics: { sprint: '4.78s (40m)', accuracy: '81%', stamina: '86 VO2' },
+    sportMetrics: {
+      Football: { m1: '4.78s (40m)', m2: '81%', m3: '86 VO2', trend: '+5.1%' },
+      Cricket: { m1: '51.0 avg', m2: '128 km/h', m3: '95%', trend: '+5.2%' },
+      Basketball: { m1: '52%', m2: '30.4 in', m3: '6.4 APG', trend: '+4.1%' },
+      Athletics: { m1: '11.05s', m2: '14.9 km', m3: '0.138s', trend: '+4.8%' }
+    },
+    observation: 'Pacey left winger with dangerous crossing accuracy. Consistently beats fullback.',
+    goals: 'Improve cut-back decision making under high pressure.',
+    kpis: { attendanceRate: 94, attendedSessions: 21, totalSessions: 22, performanceScore: 87, performanceChange: 7, trainingLoad: 580, loadChange: 6, wellnessScore: 8.1, wellnessStatus: 'Good' },
+    speedSeries: [79, 84, 83, 81, 86, 82, 88],
+    powerSeries: [48, 56, 58, 55, 63, 57, 61],
+    agilitySeries: [22, 24, 25, 24, 27, 26, 28]
+  },
+  {
+    id: 'TEL-104',
+    athleteId: 'stu_104',
+    athleteName: 'Arjun Mehta',
+    sport: 'Football',
+    team: 'Football · U-16',
+    age: 15,
+    jersey: '01',
+    attendance: 88,
+    metrics: { sprint: '5.20s (40m)', accuracy: '78%', stamina: '82 VO2' },
+    sportMetrics: {
+      Football: { m1: '5.20s (40m)', m2: '78%', m3: '82 VO2', trend: '+3.1%' },
+      Cricket: { m1: '46.4 avg', m2: '134 km/h', m3: '91%', trend: '+3.8%' },
+      Basketball: { m1: '50%', m2: '27.9 in', m3: '5.5 APG', trend: '+3.4%' },
+      Athletics: { m1: '11.38s', m2: '14.4 km', m3: '0.152s', trend: '+2.9%' }
+    },
+    observation: 'Quick reflexes and command of the six-yard box. High penalty save percentage.',
+    goals: 'Work on long-distance goal kick accuracy and box communication.',
+    kpis: { attendanceRate: 88, attendedSessions: 21, totalSessions: 24, performanceScore: 81, performanceChange: 5, trainingLoad: 540, loadChange: 4, wellnessScore: 7.5, wellnessStatus: 'Good' },
+    speedSeries: [72, 74, 75, 76, 78, 74, 79],
+    powerSeries: [50, 54, 57, 56, 62, 58, 60],
+    agilitySeries: [21, 22, 23, 22, 24, 23, 25]
+  },
+  {
+    id: 'TEL-105',
+    athleteId: 'stu_105',
+    athleteName: 'Vivaan Gupta',
+    sport: 'Football',
+    team: 'Football · U-16',
+    age: 16,
+    jersey: '05',
+    attendance: 98,
+    metrics: { sprint: '4.95s (40m)', accuracy: '86%', stamina: '90 VO2' },
+    sportMetrics: {
+      Football: { m1: '4.95s (40m)', m2: '86%', m3: '90 VO2', trend: '+4.5%' },
+      Cricket: { m1: '48.9 avg', m2: '130 km/h', m3: '92%', trend: '+4.9%' },
+      Basketball: { m1: '55%', m2: '28.6 in', m3: '6.1 APG', trend: '+4.9%' },
+      Athletics: { m1: '11.24s', m2: '16.4 km', m3: '0.146s', trend: '+5.1%' }
+    },
+    observation: 'Stalwart central defender. Dominates aerial duels and organizes offside trap.',
+    goals: 'Refine progressive forward passes out of the backline.',
+    kpis: { attendanceRate: 98, attendedSessions: 24, totalSessions: 24, performanceScore: 88, performanceChange: 9, trainingLoad: 690, loadChange: 11, wellnessScore: 8.6, wellnessStatus: 'Peak' },
+    speedSeries: [76, 80, 79, 81, 84, 80, 85],
+    powerSeries: [58, 64, 66, 65, 73, 68, 72],
+    agilitySeries: [24, 25, 26, 25, 27, 26, 28]
+  },
+  {
+    id: 'TEL-106',
+    athleteId: 'stu_106',
+    athleteName: 'Ishaan Rao',
+    sport: 'Football',
+    team: 'Football · U-16',
+    age: 15,
+    jersey: '03',
+    attendance: 90,
+    metrics: { sprint: '4.88s (40m)', accuracy: '83%', stamina: '89 VO2' },
+    sportMetrics: {
+      Football: { m1: '4.88s (40m)', m2: '83%', m3: '89 VO2', trend: '+4.0%' },
+      Cricket: { m1: '52.1 avg', m2: '129 km/h', m3: '96%', trend: '+5.7%' },
+      Basketball: { m1: '53%', m2: '29.1 in', m3: '6.7 APG', trend: '+4.6%' },
+      Athletics: { m1: '11.18s', m2: '15.5 km', m3: '0.143s', trend: '+3.7%' }
+    },
+    observation: 'High work-rate wingback. Excellent overlapping runs and defensive recovery.',
+    goals: 'Maintain positional discipline during opposing counterattacks.',
+    kpis: { attendanceRate: 90, attendedSessions: 22, totalSessions: 24, performanceScore: 84, performanceChange: 6, trainingLoad: 610, loadChange: 8, wellnessScore: 7.9, wellnessStatus: 'Good' },
+    speedSeries: [77, 81, 80, 82, 84, 79, 84],
+    powerSeries: [49, 58, 60, 58, 65, 60, 63],
+    agilitySeries: [23, 24, 26, 25, 27, 25, 27]
+  }
+];
+
 // Database Engine Object
 const StorageEngine = {
   // Athletes
@@ -242,6 +413,24 @@ const StorageEngine = {
   saveFees: (data) => writeCollection('fees', data),
   getLeaveRequests: () => readCollection('leaveRequests', initialData.leaveRequests || []),
   saveLeaveRequests: (data) => writeCollection('leaveRequests', data),
+
+  // Facilities
+  getFacilities: () => readCollection('facilities', defaultFacilities),
+  saveFacilities: (data) => writeCollection('facilities', data),
+  updateFacility: (id, updates) => {
+    const list = StorageEngine.getFacilities();
+    const idx = list.findIndex(f => f.id === id || f.name === id);
+    if (idx !== -1) {
+      list[idx] = { ...list[idx], ...updates };
+      StorageEngine.saveFacilities(list);
+      return list[idx];
+    }
+    return null;
+  },
+
+  // Telemetry Profiles
+  getTelemetryProfiles: () => readCollection('telemetryProfiles', defaultTelemetryProfiles),
+  saveTelemetryProfiles: (data) => writeCollection('telemetryProfiles', data),
 
   // Audit Logs
   getAuditLogs: () => readCollection('auditLogs', defaultAuditLogs),

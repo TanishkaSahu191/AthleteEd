@@ -6,6 +6,7 @@ const {
   googleAuth,
   getMe,
   forgotPassword,
+  resetPassword,
   getAllUsers,
   updateUserRole,
   updateUserApproval
@@ -17,6 +18,7 @@ router.post('/register', register);
 router.post('/login', login);
 router.post('/google', googleAuth);
 router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
 
 // Authenticated user session
 router.get('/me', verifyToken, getMe);

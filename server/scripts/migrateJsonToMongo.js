@@ -16,6 +16,8 @@ const LeaveRequest = require('../models/LeaveRequest');
 const MedicalRecord = require('../models/MedicalRecord');
 const AttendanceLog = require('../models/AttendanceLog');
 const AuditLog = require('../models/AuditLog');
+const Facility = require('../models/Facility');
+const TelemetryProfile = require('../models/TelemetryProfile');
 
 const DEFAULT_STORE_DIR = path.join(__dirname, '../data/store');
 
@@ -101,6 +103,18 @@ const COLLECTION_SPECS = [
     name: 'auditLogs',
     file: 'auditLogs.json',
     model: AuditLog,
+    getFilter: (doc) => ({ id: doc.id }),
+  },
+  {
+    name: 'facilities',
+    file: 'facilities.json',
+    model: Facility,
+    getFilter: (doc) => ({ id: doc.id }),
+  },
+  {
+    name: 'telemetryProfiles',
+    file: 'telemetryProfiles.json',
+    model: TelemetryProfile,
     getFilter: (doc) => ({ id: doc.id }),
   },
 ];

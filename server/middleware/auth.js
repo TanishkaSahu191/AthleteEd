@@ -1,6 +1,21 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+const User = require('../models/User');
+const StorageEngine = require('../storage/storageEngine');
+const { getDBStatus } = require('../config/db');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'athleteed_super_secret_jwt_key_2026';
+
+function buildUserQuery(idOrUid, email = null) {
+  const conditions = [{ uid: idOrUid }, { id: idOrUid }];
+  if (mongoose.Types.ObjectId.isValid(idOrUid)) {
+    conditions.unshift({ _id: idOrUid });
+  }
+  if (email) {
+    conditions.push({ email: String(email).trim().toLowerCase() });
+  }
+  return { $or: conditions };
+}
 
 // Middleware to verify JWT Token
 const verifyToken = (req, res, next) => {
@@ -37,36 +52,77 @@ const checkRole = (allowedRoles = []) => {
   };
 };
 
-// Middleware to ensure students and parents are approved by admin
-// Requirement: "the student and parent can only see the dashboard of their own only if their account is approved by the admin. admin has the complete access"
-const checkApproved = (req, res, next) => {
-  if (!req.user) {
-    return res.status(401).json({ success: false, message: 'Unauthorized. Please login.' });
-  }
+// Middleware to ensure students and parents are approved by admin (checks live DB state)
+const checkApproved = async (req, res, next) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: 'Unauthorized. Please login.' });
+    }
 
-  // Admin has complete access
-  if (req.user.role === 'admin') {
-    return next();
-  }
+    // Admin has complete access
+    if (req.user.role === 'admin') {
+      return next();
+    }
 
-  // Student and Parent require admin approval
-  if (['student', 'parent'].includes(req.user.role)) {
-    const isApproved = req.user.approvalStatus === 'approved' || req.user.status === 'active';
-    if (!isApproved) {
+    const queryId = req.user.id || req.user.uid;
+    const queryEmail = req.user.email || null;
+    let liveUser = null;
+
+    if (getDBStatus()) {
+      liveUser = await User.findOne(buildUserQuery(queryId, queryEmail))
+        .select('role status approvalStatus studentId assignedCoachId assignedCoachName')
+        .lean();
+    } else {
+      liveUser = StorageEngine.getUsers().find(
+        u =>
+          (queryId && (u.id === queryId || u.uid === queryId)) ||
+          (queryEmail && u.email.toLowerCase() === queryEmail.toLowerCase())
+      ) || null;
+    }
+
+    if (!liveUser) {
+      return res.status(401).json({ success: false, message: 'User account no longer exists.' });
+    }
+
+    // Sync latest server-side attributes onto request context
+    req.user.role = liveUser.role;
+    req.user.status = liveUser.status || req.user.status;
+    req.user.approvalStatus = liveUser.approvalStatus || req.user.approvalStatus;
+    if (liveUser.studentId !== undefined) req.user.studentId = liveUser.studentId;
+    if (liveUser.assignedCoachId !== undefined) req.user.assignedCoachId = liveUser.assignedCoachId;
+
+    if (liveUser.status === 'suspended' || liveUser.approvalStatus === 'rejected') {
       return res.status(403).json({
         success: false,
-        code: 'ACCOUNT_PENDING_APPROVAL',
-        message: 'Your account is pending institutional administrator approval. Access to dashboard data is restricted until approved by an Academy Administrator.'
+        code: 'ACCOUNT_SUSPENDED',
+        message: 'Your account has been suspended or rejected by an administrator.'
       });
     }
-  }
 
-  next();
+    if (['student', 'parent'].includes(liveUser.role)) {
+      const isApproved =
+        liveUser.approvalStatus === 'approved' ||
+        (liveUser.status === 'active' && liveUser.approvalStatus !== 'pending');
+
+      if (!isApproved) {
+        return res.status(403).json({
+          success: false,
+          code: 'ACCOUNT_PENDING_APPROVAL',
+          message: 'Your account is pending institutional administrator approval. Access to dashboard data is restricted until approved by an Academy Administrator.'
+        });
+      }
+    }
+
+    return next();
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
 };
 
 module.exports = {
   verifyToken,
   checkRole,
   checkApproved,
+  buildUserQuery,
   JWT_SECRET
 };

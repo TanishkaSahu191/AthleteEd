@@ -43,6 +43,10 @@ export function AuthProvider({ children }) {
         if (isMounted && response?.success && response.user) {
           setUser(response.user);
           localStorage.setItem('athleteed_user', JSON.stringify(response.user));
+          if (response.token) {
+            setToken(response.token);
+            localStorage.setItem('athleteed_token', response.token);
+          }
         }
       } catch (err) {
         console.warn('Stored session verification failed:', err.message);
@@ -126,14 +130,19 @@ export function AuthProvider({ children }) {
     router.push('/login');
   }, [router]);
 
-  // Refresh profile
+  // Refresh profile & token from live server DB
   const refreshUser = async () => {
-    if (!token) return;
+    const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('athleteed_token') : null);
+    if (!activeToken) return;
     try {
-      const response = await getAuthMe(token);
+      const response = await getAuthMe(activeToken);
       if (response?.user) {
         setUser(response.user);
         localStorage.setItem('athleteed_user', JSON.stringify(response.user));
+        if (response.token) {
+          setToken(response.token);
+          localStorage.setItem('athleteed_token', response.token);
+        }
       }
     } catch (e) {
       console.warn('Failed to refresh user profile');

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { getAcademyTelemetry, logTelemetrySessionApi } from '../lib/api';
 import {
   LayoutDashboard,
   Users,
@@ -56,13 +57,14 @@ export default function AthleteTrackingDashboard({ currentUser }) {
   // Storage key for user persistence
   const storageKey = `athleteed_tracking_${currentUser?.uid || currentUser?.email || 'default'}`;
 
-  // Athlete selector
-  const [athleteList] = useState([
+  // Athlete selector (hydrated from MongoDB telemetry when available)
+  const [athleteList, setAthleteList] = useState([
     { id: '1', name: currentUser?.name || 'John Smith', sport: currentUser?.sport || 'Elite Football', avatar: '/logo-icon.png' },
     { id: '2', name: 'Leo Jenkins', sport: 'Tennis Academy', avatar: '/logo-icon.png' },
     { id: '3', name: 'Maya Lin', sport: 'Olympic Swimming', avatar: '/logo-icon.png' },
     { id: '4', name: 'Marcus Vance', sport: 'Basketball Prep', avatar: '/logo-icon.png' }
   ]);
+  const [telemetryProfiles, setTelemetryProfiles] = useState([]);
   const [currentAthlete, setCurrentAthlete] = useState(athleteList[0]);
   const [athleteDropdownOpen, setAthleteDropdownOpen] = useState(false);
 
@@ -190,24 +192,90 @@ export default function AthleteTrackingDashboard({ currentUser }) {
   const [newAgility, setNewAgility] = useState('');
   const [newLoad, setNewLoad] = useState('');
 
-  // Persist / Load from LocalStorage
+  const breakdownIconFor = (label = '') => {
+    if (label.includes('Speed')) return TrendingUp;
+    if (label.includes('Power')) return Zap;
+    if (label.includes('Agility')) return Activity;
+    if (label.includes('Distance') || label.includes('Endurance')) return Bike;
+    return Dumbbell;
+  };
+
+  const applyTelemetryProfile = (profile) => {
+    if (!profile) return;
+    if (profile.kpis) setKpis(prev => ({ ...prev, ...profile.kpis }));
+    if (Array.isArray(profile.speedSeries) && profile.speedSeries.length > 0) {
+      setMetricsData({
+        speed: profile.speedSeries,
+        power: profile.powerSeries || metricsData.power,
+        agility: profile.agilitySeries || metricsData.agility
+      });
+    }
+    if (Array.isArray(profile.trainingLoad) && profile.trainingLoad.length > 0) {
+      setTrainingLoadData(profile.trainingLoad);
+    }
+    if (Array.isArray(profile.recentSessions) && profile.recentSessions.length > 0) {
+      setRecentSessions(profile.recentSessions);
+    }
+    if (Array.isArray(profile.metricBreakdown) && profile.metricBreakdown.length > 0) {
+      setMetricBreakdown(
+        profile.metricBreakdown.map(item => ({
+          ...item,
+          icon: item.icon || breakdownIconFor(item.label)
+        }))
+      );
+    }
+  };
+
+  // Load live telemetry from MongoDB API (fallback to localStorage cache)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.kpis) setKpis(parsed.kpis);
-          if (parsed.metricsData) setMetricsData(parsed.metricsData);
-          if (parsed.trainingLoadData) setTrainingLoadData(parsed.trainingLoadData);
-          if (parsed.recentSessions) setRecentSessions(parsed.recentSessions);
-          if (parsed.metricBreakdown) setMetricBreakdown(parsed.metricBreakdown);
-        } catch (e) {
-          // ignore corrupted JSON
+    let mounted = true;
+    async function loadTelemetry() {
+      try {
+        const profiles = await getAcademyTelemetry();
+        if (mounted && Array.isArray(profiles) && profiles.length > 0) {
+          setTelemetryProfiles(profiles);
+          const mappedAthletes = profiles.map(p => ({
+            id: p.id,
+            athleteId: p.athleteId,
+            name: p.athleteName,
+            sport: p.team || p.sport,
+            avatar: '/logo-icon.png'
+          }));
+          setAthleteList(mappedAthletes);
+          const preferred = profiles.find(p => p.athleteId === currentUser?.studentId) || profiles[0];
+          setCurrentAthlete({
+            id: preferred.id,
+            athleteId: preferred.athleteId,
+            name: preferred.athleteName,
+            sport: preferred.team || preferred.sport,
+            avatar: '/logo-icon.png'
+          });
+          applyTelemetryProfile(preferred);
+          return;
+        }
+      } catch (err) {
+        console.warn('Live telemetry unavailable, loading local cache');
+      }
+
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed.kpis) setKpis(parsed.kpis);
+            if (parsed.metricsData) setMetricsData(parsed.metricsData);
+            if (parsed.trainingLoadData) setTrainingLoadData(parsed.trainingLoadData);
+            if (parsed.recentSessions) setRecentSessions(parsed.recentSessions);
+            if (parsed.metricBreakdown) setMetricBreakdown(parsed.metricBreakdown);
+          } catch (e) {
+            // ignore corrupted JSON
+          }
         }
       }
     }
-  }, [storageKey]);
+    loadTelemetry();
+    return () => { mounted = false; };
+  }, [storageKey, currentUser?.studentId]);
 
   const saveToStorage = (newKpis, newMetrics, newLoad, newSessions, newBreakdown) => {
     if (typeof window !== 'undefined') {
@@ -221,13 +289,31 @@ export default function AthleteTrackingDashboard({ currentUser }) {
     }
   };
 
-  const handleLogSubmit = (e) => {
+  const handleLogSubmit = async (e) => {
     e.preventDefault();
 
     const speedVal = parseFloat(newSpeed) || 86;
     const powerVal = parseFloat(newPower) || 64;
     const agilityVal = parseFloat(newAgility) || 27;
     const loadVal = parseInt(newLoad, 10) || 650;
+
+    try {
+      const apiRes = await logTelemetrySessionApi({
+        profileId: currentAthlete.id,
+        sessionType: newSessionType,
+        status: newSessionStatus,
+        speed: speedVal,
+        power: powerVal,
+        agility: agilityVal,
+        load: loadVal
+      });
+      if (apiRes?.data) {
+        applyTelemetryProfile(apiRes.data);
+        setTelemetryProfiles(prev => prev.map(p => (p.id === apiRes.data.id ? apiRes.data : p)));
+      }
+    } catch (err) {
+      console.warn('Telemetry API fallback:', err);
+    }
 
     // Update metrics series
     const updatedMetrics = {
@@ -359,14 +445,19 @@ export default function AthleteTrackingDashboard({ currentUser }) {
                     onClick={() => {
                       setCurrentAthlete(a);
                       setAthleteDropdownOpen(false);
-                      const offsets = { '1': 0, '2': 3, '3': -2, '4': 2 };
-                      const delta = offsets[a.id] ?? 0;
-                      setKpis(prev => ({
-                        ...prev,
-                        attendanceRate: Math.min(100, 92 + delta),
-                        performanceScore: Math.min(100, 85 + delta),
-                        trainingLoad: 620 + delta * 25
-                      }));
+                      const matchedProfile = telemetryProfiles.find(p => p.id === a.id);
+                      if (matchedProfile) {
+                        applyTelemetryProfile(matchedProfile);
+                      } else {
+                        const offsets = { '1': 0, '2': 3, '3': -2, '4': 2 };
+                        const delta = offsets[a.id] ?? 0;
+                        setKpis(prev => ({
+                          ...prev,
+                          attendanceRate: Math.min(100, 92 + delta),
+                          performanceScore: Math.min(100, 85 + delta),
+                          trainingLoad: 620 + delta * 25
+                        }));
+                      }
                     }}
                     className={`w-full text-left px-3 py-2 text-xs flex items-center space-x-2.5 hover:bg-[#1F293D] transition-colors ${currentAthlete.id === a.id ? 'bg-[#1F293D] text-[#FF5A1F] font-bold' : 'text-zinc-300'
                       }`}

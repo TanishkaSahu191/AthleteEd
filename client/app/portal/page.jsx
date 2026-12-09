@@ -319,7 +319,7 @@ export default function PortalPage() {
               {activeRole === 'medical' && 'Sports Medicine Clinic & Physio Command'}
               {activeRole === 'coach' && 'Elite Coach Command Portal & Performance Management'}
               {activeRole === 'parent' && `Parent 360° Portal: ${user?.name || 'Parent Guardian'}${parentData?.student ? ` (Child: ${parentData.student.name})` : ' (Pending Student Link)'}`}
-              {activeRole === 'student' && `Student-Athlete Unified Hub: ${user?.name || 'Student-Athlete'} (Dossier: ${user?.studentId || user?.uid || 'Pending Placement'})`}
+              {activeRole === 'student' && `Student-Athlete Unified Hub: ${user?.name || 'Student-Athlete'} (Dossier: ${user?.studentId || user?.uid || 'Pending Placement'}${user?.assignedCoachName ? ` · Coach: ${user.assignedCoachName}` : ''})`}
               {activeRole === 'teacher' && 'Academic Faculty & Curriculum Portal'}
             </h1>
           </div>

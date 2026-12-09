@@ -17,6 +17,8 @@ function seedStore() {
   const users = StorageEngine.getUsers();
   const timetable = StorageEngine.getTimetableEntries();
   const auditLogs = StorageEngine.getAuditLogs();
+  const facilities = StorageEngine.getFacilities();
+  const telemetryProfiles = StorageEngine.getTelemetryProfiles();
 
   console.log('AthleteEd StorageEngine seeded successfully:');
   console.log({
@@ -31,7 +33,9 @@ function seedStore() {
     leaveRequests: leaveRequests.length,
     users: users.length,
     timetableEntries: timetable.length,
-    auditLogs: auditLogs.length
+    auditLogs: auditLogs.length,
+    facilities: facilities.length,
+    telemetryProfiles: telemetryProfiles.length
   });
 }
 

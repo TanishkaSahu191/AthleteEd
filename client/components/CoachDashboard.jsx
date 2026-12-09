@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { submitAttendanceSession } from '../lib/api';
+import { submitAttendanceSession, getAcademyTelemetry, getAcademyAthletes } from '../lib/api';
 import {
   LayoutDashboard,
   Users,
@@ -217,6 +217,59 @@ export default function CoachDashboard({ user }) {
   ]);
 
   // Filtered athletes
+  useEffect(() => {
+    let mounted = true;
+    async function hydrateCoachData() {
+      try {
+        const [telemetryRes, athletesRes] = await Promise.allSettled([
+          getAcademyTelemetry(),
+          getAcademyAthletes()
+        ]);
+        if (!mounted) return;
+
+        const telemetryRows = telemetryRes.status === 'fulfilled' && Array.isArray(telemetryRes.value)
+          ? telemetryRes.value
+          : [];
+        const athleteRows = athletesRes.status === 'fulfilled' && Array.isArray(athletesRes.value)
+          ? athletesRes.value
+          : [];
+
+        if (telemetryRows.length > 0) {
+          setAthletesDataset(
+            telemetryRows.map((t, i) => ({
+              id: t.id || i + 1,
+              name: t.athleteName,
+              team: t.team || `${t.sport || 'Football'} · U-16`,
+              age: t.age || 15,
+              jersey: t.jersey || String(i + 10),
+              attendance: t.attendance || 95,
+              metrics: t.metrics || { sprint: '4.90s (40m)', accuracy: '85%', stamina: '88 VO2' },
+              sportMetrics: t.sportMetrics || null,
+              observation: t.observation || 'Active squad performer.',
+              goals: t.goals || 'Maintain high-intensity training progression.'
+            }))
+          );
+        }
+
+        if (athleteRows.length > 0) {
+          setAttendanceRecords(
+            athleteRows.slice(0, 12).map((a, idx) => ({
+              id: a.id || idx + 1,
+              name: a.name,
+              status: a.attendance >= 90 ? 'Present' : a.status === 'Conditional' ? 'Late' : 'Absent',
+              position: a.sport || 'Athlete',
+              jersey: String(idx + 1).padStart(2, '0')
+            }))
+          );
+        }
+      } catch (err) {
+        console.warn('Coach data sync note:', err);
+      }
+    }
+    hydrateCoachData();
+    return () => { mounted = false; };
+  }, []);
+
   const filteredAthletes = athletesDataset.filter(a => {
     const matchesSearch = a.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesTeam = teamFilter === 'All' || a.team.includes(teamFilter);
@@ -249,6 +302,9 @@ export default function CoachDashboard({ user }) {
 
   // Sport-aligned athlete metrics helper for the multi-sport Performance Matrix
   const getSportMatrixValues = (ath, sport, idx) => {
+    if (ath.sportMetrics && ath.sportMetrics[sport]) {
+      return ath.sportMetrics[sport];
+    }
     if (sport === 'Cricket') {
       const avgs = ['54.2 avg', '49.8 avg', '51.0 avg', '46.4 avg', '48.9 avg', '52.1 avg'];
       const speeds = ['136 km/h', '131 km/h', '128 km/h', '134 km/h', '130 km/h', '129 km/h'];
