@@ -1,5 +1,9 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api/v1';
 
+export const isDemoModeEnabled =
+  process.env.NEXT_PUBLIC_DEMO_MODE === 'true' ||
+  (process.env.NEXT_PUBLIC_DEMO_MODE !== 'false' && process.env.NODE_ENV !== 'production');
+
 // Safe fetch with timeout and graceful local fallback
 async function fetchAPI(endpoint, options = {}) {
   const controller = new AbortController();

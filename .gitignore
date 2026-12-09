@@ -15,6 +15,7 @@ build/
 out/
 .next/
 client/.next/
+.netlify/
 
 # IDE & OS
 .vscode/

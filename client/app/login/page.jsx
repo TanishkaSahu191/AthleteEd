@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '../../context/AuthContext';
+import { isDemoModeEnabled } from '../../lib/api';
 import GoogleSignInButton from '../../components/GoogleSignInButton';
 import { AlertCircle, KeyRound, Eye, EyeOff } from 'lucide-react';
 
@@ -196,47 +197,49 @@ export default function LoginPage() {
           </Link>
         </p>
 
-        {/* Evaluation Demo Assistant (Seamless 1-Click Role Testing) */}
-        <div className="mt-6 pt-4 border-t border-white/10">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-              <KeyRound className="w-3 h-3 text-[#FF5A1F]" />
-              <span>Demo Accounts</span>
-            </span>
-            <span className="text-[9px] text-zinc-500 font-normal">1-click fill</span>
-          </div>
+        {/* Evaluation Demo Assistant (Gated by NEXT_PUBLIC_DEMO_MODE) */}
+        {isDemoModeEnabled && (
+          <div className="mt-6 pt-4 border-t border-white/10">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
+                <KeyRound className="w-3 h-3 text-[#FF5A1F]" />
+                <span>Demo Accounts</span>
+              </span>
+              <span className="text-[9px] text-zinc-500 font-normal">1-click fill</span>
+            </div>
 
-          <div className="grid grid-cols-4 gap-1.5 text-center">
-            <button
-              type="button"
-              onClick={() => fillQuickCredentials('admin@athleteed.com', 'Admin@123456')}
-              className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
-            >
-              Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickCredentials('coach@athleteed.com', 'Admin@123456')}
-              className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
-            >
-              Coach
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickCredentials('parent@athleteed.com', 'Parent@123456')}
-              className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
-            >
-              Parent
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickCredentials('student@athleteed.com', 'Student@123456')}
-              className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
-            >
-              Student
-            </button>
+            <div className="grid grid-cols-4 gap-1.5 text-center">
+              <button
+                type="button"
+                onClick={() => fillQuickCredentials('admin@athleteed.com', 'Admin@123456')}
+                className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => fillQuickCredentials('coach@athleteed.com', 'Admin@123456')}
+                className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
+              >
+                Coach
+              </button>
+              <button
+                type="button"
+                onClick={() => fillQuickCredentials('parent@athleteed.com', 'Parent@123456')}
+                className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
+              >
+                Parent
+              </button>
+              <button
+                type="button"
+                onClick={() => fillQuickCredentials('student@athleteed.com', 'Student@123456')}
+                className="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-[#FF5A1F]/50 text-[10px] font-bold text-zinc-300 hover:text-white transition-all truncate"
+              >
+                Student
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
       </div>
     </div>

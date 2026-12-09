@@ -4,6 +4,11 @@ const User = require('../models/User');
 const StorageEngine = require('../storage/storageEngine');
 const { getDBStatus } = require('../config/db');
 
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && !process.env.JWT_SECRET) {
+  throw new Error('[Fatal] JWT_SECRET environment variable must be set when NODE_ENV=production.');
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || 'athleteed_super_secret_jwt_key_2026';
 
 function buildUserQuery(idOrUid, email = null) {

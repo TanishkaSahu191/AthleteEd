@@ -21,7 +21,8 @@ import {
   getMedicalRecords,
   updateAthleteClearance,
   payFee,
-  approveLeave
+  approveLeave,
+  isDemoModeEnabled
 } from '../../lib/api';
 import {
   Users,
@@ -49,7 +50,7 @@ import {
 export default function PortalPage() {
   const { user, logout } = useAuth();
   const [roleOverride, setRoleOverride] = useState(null);
-  const activeRole = roleOverride || user?.role || 'student';
+  const activeRole = (isDemoModeEnabled ? roleOverride : null) || user?.role || 'student';
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -282,37 +283,39 @@ export default function PortalPage() {
               </span>
               <span className="text-xs text-slate-500 dark:text-zinc-400 font-semibold">· AthleteEd Operations Suite</span>
 
-              {/* Instant Role Preview Switcher for Development & Review */}
-              <div className="flex items-center gap-1 ml-2 bg-slate-100 dark:bg-[#0D1912] p-1 rounded-xl border border-slate-200 dark:border-white/10">
-                <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 px-1.5 uppercase">Preview Role:</span>
-                {[
-                  { id: 'coach', label: 'Coach' },
-                  { id: 'student', label: 'Student' },
-                  { id: 'parent', label: 'Parent' },
-                  { id: 'admin', label: 'Admin' },
-                  { id: 'medical', label: 'Medical' }
-                ].map(r => (
-                  <button
-                    key={r.id}
-                    onClick={() => setRoleOverride(r.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${activeRole === r.id
-                        ? 'bg-slate-900 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-xs'
-                        : 'text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10'
-                      }`}
-                  >
-                    {r.label}
-                  </button>
-                ))}
-                {roleOverride && (
-                  <button
-                    onClick={() => setRoleOverride(null)}
-                    title="Reset to logged-in user role"
-                    className="text-[10px] text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 px-1.5 font-bold"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
+              {/* Instant Role Preview Switcher (Gated by NEXT_PUBLIC_DEMO_MODE) */}
+              {isDemoModeEnabled && (
+                <div className="flex items-center gap-1 ml-2 bg-slate-100 dark:bg-[#0D1912] p-1 rounded-xl border border-slate-200 dark:border-white/10">
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 px-1.5 uppercase">Preview Role:</span>
+                  {[
+                    { id: 'coach', label: 'Coach' },
+                    { id: 'student', label: 'Student' },
+                    { id: 'parent', label: 'Parent' },
+                    { id: 'admin', label: 'Admin' },
+                    { id: 'medical', label: 'Medical' }
+                  ].map(r => (
+                    <button
+                      key={r.id}
+                      onClick={() => setRoleOverride(r.id)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${activeRole === r.id
+                          ? 'bg-slate-900 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-xs'
+                          : 'text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10'
+                        }`}
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                  {roleOverride && (
+                    <button
+                      onClick={() => setRoleOverride(null)}
+                      title="Reset to logged-in user role"
+                      className="text-[10px] text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 px-1.5 font-bold"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-blue-950 dark:text-white mt-1">
               {activeRole === 'admin' && 'Academy Administration & Admissions Pipeline'}

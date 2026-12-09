@@ -26,8 +26,29 @@ app.use((req, res, next) => {
   next();
 });
 
+const allowedOrigins = (process.env.CLIENT_ORIGIN || '')
+  .split(',')
+  .map(o => o.trim())
+  .filter(Boolean);
+
+const isProd = process.env.NODE_ENV === 'production';
+
 app.use(cors({
-  origin: '*', // Allow Next.js frontend dev & production
+  origin(origin, callback) {
+    // Allow non-browser requests (curl, health probes, server-to-server)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    if (!isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return callback(null, true);
+    }
+    if (!isProd && allowedOrigins.length === 0) {
+      return callback(null, true);
+    }
+    const corsErr = new Error(`CORS origin denied: ${origin}`);
+    corsErr.status = 403;
+    return callback(corsErr);
+  },
+  credentials: true,
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
