@@ -15,6 +15,7 @@ const feeSchema = new mongoose.Schema({
   status: { type: String, enum: ['Pending', 'Paid', 'Overdue'], default: 'Pending' },
   paidAt: { type: mongoose.Schema.Types.Mixed, default: null },
   paymentMethod: { type: String },
+  gatewayOrderId: { type: String, default: null },
   gatewayRef: { type: String },
   receiptUrl: { type: String }
 }, { strict: false, id: false, versionKey: false });

@@ -1,4 +1,44 @@
+import { openRazorpayCheckout } from './razorpay';
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api/v1';
+
+// Strict fetch (15s timeout, throws explicit server errors — used for payments & critical mutations)
+async function fetchStrictAPI(endpoint, options = {}) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {})
+  };
+
+  if (typeof window !== 'undefined' && !headers['Authorization']) {
+    const savedToken = localStorage.getItem('athleteed_token');
+    if (savedToken) {
+      headers['Authorization'] = `Bearer ${savedToken}`;
+    }
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      headers,
+      signal: controller.signal,
+      ...options
+    });
+    clearTimeout(timeoutId);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `API Error: ${res.statusText}`);
+    }
+    return data;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') {
+      throw new Error('Payment request timed out. Please try again.');
+    }
+    throw err;
+  }
+}
 
 export const isDemoModeEnabled =
   process.env.NEXT_PUBLIC_DEMO_MODE === 'true' ||
@@ -358,18 +398,66 @@ export async function getParentOverview() {
   };
 }
 
-export async function payFee(invoiceId, method) {
-  const result = await fetchAPI('/parent/pay-fee', {
-    method: 'POST',
-    body: JSON.stringify({ invoiceId, paymentMethod: method })
-  });
-  if (result) return result;
+export async function getPaymentGatewayConfig() {
+  return fetchAPI('/payments/config');
+}
 
-  return {
-    success: true,
-    message: 'Payment received! Receipt generated.',
-    invoice: { id: invoiceId, status: 'Paid', paidAt: new Date().toISOString() }
-  };
+export async function createPaymentOrderApi(invoiceId, paymentMethod) {
+  return fetchStrictAPI('/payments/create-order', {
+    method: 'POST',
+    body: JSON.stringify({ invoiceId, paymentMethod })
+  });
+}
+
+export async function verifyRazorpayPaymentApi({
+  invoiceId,
+  razorpay_order_id,
+  razorpay_payment_id,
+  razorpay_signature,
+  paymentMethod
+}) {
+  return fetchStrictAPI('/payments/verify', {
+    method: 'POST',
+    body: JSON.stringify({
+      invoiceId,
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      paymentMethod
+    })
+  });
+}
+
+/**
+ * Full Razorpay checkout lifecycle:
+ * 1) Creates an authoritative order on backend
+ * 2) If backend returns mode='razorpay', opens Razorpay Checkout & verifies signature on backend
+ * 3) If backend returns mode='sandbox_verified' (dev without keys), returns verified dev receipt
+ */
+export async function processRazorpayCheckout(invoiceId, paymentMethod = 'Razorpay (UPI/Card/NetBanking)') {
+  const orderRes = await createPaymentOrderApi(invoiceId, paymentMethod);
+  const orderData = orderRes?.data;
+
+  if (!orderData) {
+    throw new Error(orderRes?.message || 'Unable to initiate payment order.');
+  }
+
+  if (orderData.mode === 'sandbox_verified') {
+    return orderRes;
+  }
+
+  const rzpResponse = await openRazorpayCheckout(orderData);
+  return verifyRazorpayPaymentApi({
+    invoiceId,
+    razorpay_order_id: rzpResponse.razorpay_order_id,
+    razorpay_payment_id: rzpResponse.razorpay_payment_id,
+    razorpay_signature: rzpResponse.razorpay_signature,
+    paymentMethod
+  });
+}
+
+export async function payFee(invoiceId, method) {
+  return processRazorpayCheckout(invoiceId, method);
 }
 
 export async function approveLeave(leaveId, action, comment) {
@@ -594,12 +682,8 @@ export async function getInvoicesList() {
   return result?.data || [];
 }
 
-export async function payInvoiceApi(invoiceId, amount, paymentMethod) {
-  const result = await fetchAPI('/payments/pay', {
-    method: 'POST',
-    body: JSON.stringify({ invoiceId, amount, paymentMethod })
-  });
-  return result;
+export async function payInvoiceApi(invoiceId, _amount, paymentMethod) {
+  return processRazorpayCheckout(invoiceId, paymentMethod || 'Razorpay (UPI/Card/NetBanking)');
 }
 
 export async function sendInvoiceReminderApi(invoiceId, athleteName) {

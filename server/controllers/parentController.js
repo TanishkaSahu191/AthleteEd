@@ -5,6 +5,7 @@ const Fee = require('../models/Fee');
 const LeaveRequest = require('../models/LeaveRequest');
 const Invoice = require('../models/Invoice');
 const { logAction } = require('../services/auditService');
+const paymentService = require('../services/paymentService');
 
 // GET /api/v1/parent/child-overview
 // Scoped to parent's own child or student's own dossier
@@ -149,6 +150,14 @@ const updateLeaveRequest = async (req, res) => {
 // POST /api/v1/parent/pay-fee
 const payFee = async (req, res) => {
   try {
+    const razorpayConfig = paymentService.getRazorpayConfig();
+    if (razorpayConfig.configured || process.env.NODE_ENV === 'production') {
+      return res.status(400).json({
+        success: false,
+        message: 'Direct fee settlement is disabled. Please complete checkout via /api/v1/payments/create-order and /api/v1/payments/verify.'
+      });
+    }
+
     const { invoiceId, paymentMethod } = req.body;
     const useMongo = getDBStatus();
 

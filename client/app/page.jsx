@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import AnimatedCounter from '../components/AnimatedCounter';
+import FaqSection from '../components/FaqSection';
 import {
   Trophy,
   BookOpen,
@@ -594,7 +595,12 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          5. BOTTOM CALL TO ACTION
+          5. FREQUENTLY ASKED QUESTIONS
+          ========================================================= */}
+      <FaqSection />
+
+      {/* =========================================================
+          6. BOTTOM CALL TO ACTION
           ========================================================= */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="scroll-card-reveal bg-gradient-to-b from-white to-slate-100 dark:from-[#0D1912] dark:to-[#080E0A] border border-slate-200 dark:border-white/15 rounded-3xl p-8 sm:p-14 shadow-xl dark:shadow-2xl space-y-6 text-slate-900 dark:text-white relative overflow-hidden">

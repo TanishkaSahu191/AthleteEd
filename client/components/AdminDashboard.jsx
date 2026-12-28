@@ -715,7 +715,7 @@ export default function AdminDashboard({ user }) {
   const handleProcessPayment = async (inv) => {
     const amt = getNumericInvoiceAmount(inv) || 18000;
     try {
-      const res = await payInvoiceApi(inv.id, amt, 'Payment Gateway (Card/UPI)');
+      const res = await payInvoiceApi(inv.id, amt, 'Razorpay (UPI/Card/NetBanking)');
       const receiptNo =
         res?.data?.transactionRef ||
         res?.receipt?.transactionId ||
@@ -727,17 +727,10 @@ export default function AdminDashboard({ user }) {
             : item
         )
       );
-      showToast(`Payment processed: ${formatINR(amt)} collected! Txn: ${receiptNo}`);
+      showToast(`Payment verified: ${formatINR(amt)} collected! Txn: ${receiptNo}`);
       getAcademyAuditLogs().then(logs => { if (logs.length) setAuditLogs(logs); }).catch(() => { });
     } catch (err) {
-      setInvoices(prev =>
-        prev.map(item =>
-          item.id === inv.id
-            ? { ...item, status: 'Paid', paidDate: new Date().toISOString().split('T')[0] }
-            : item
-        )
-      );
-      showToast(`Payment collected for ${inv.athlete}!`);
+      showToast(err?.message || `Payment cancelled or failed for ${inv.id}.`);
     }
   };
 

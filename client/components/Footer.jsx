@@ -57,6 +57,7 @@ export default function Footer() {
               <li><Link href="/portal" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Parent 360° Dashboard</Link></li>
               <li><Link href="/portal" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Student Timetable View</Link></li>
               <li><Link href="/portal" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Admin Admissions Review Pipeline</Link></li>
+              <li><Link href="/#faq" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Frequently Asked Questions</Link></li>
             </ul>
           </div>
 

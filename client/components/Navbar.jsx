@@ -24,6 +24,7 @@ export default function Navbar() {
     { name: 'Programs', href: '/programs' },
     { name: 'Admissions', href: '/admissions' },
     { name: 'Campus Life', href: '/#boarding' },
+    { name: 'FAQ', href: '/#faq' },
   ];
 
   return (

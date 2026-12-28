@@ -108,6 +108,8 @@ export default function PortalPage() {
 
   // Interaction feedback states
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
+  const [payingInvoiceId, setPayingInvoiceId] = useState(null);
   const [leaveStatusUpdated, setLeaveStatusUpdated] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -237,17 +239,63 @@ export default function PortalPage() {
 
   const handlePayTuition = async (invoiceId) => {
     setActionLoading(true);
-    const res = await payFee(invoiceId, 'Online Card (Visa **** 4092)');
-    if (res.success) {
-      setPaymentSuccess(true);
-      if (parentData && parentData.fees) {
-        setParentData(prev => ({
-          ...prev,
-          fees: prev.fees.map(f => f.id === invoiceId ? { ...f, status: 'Paid', paidAt: new Date().toISOString() } : f)
-        }));
+    setPayingInvoiceId(invoiceId);
+    setPaymentError('');
+    setPaymentSuccess(false);
+
+    try {
+      const res = await payFee(invoiceId, 'Razorpay (UPI/Card/NetBanking)');
+      if (res?.success) {
+        const txRef = res?.data?.transactionRef || res?.invoice?.gatewayRef || `TXN-${Date.now()}`;
+        const paidAt = res?.data?.settledAt || res?.invoice?.paidAt || new Date().toISOString();
+        setPaymentSuccess(true);
+        if (parentData && parentData.fees) {
+          setParentData(prev => ({
+            ...prev,
+            fees: prev.fees.map(f =>
+              f.id === invoiceId || f.invoiceNo === invoiceId
+                ? {
+                    ...f,
+                    status: 'Paid',
+                    paidAt,
+                    gatewayRef: txRef,
+                    paymentMethod: res?.data?.paymentMethod || 'Razorpay (UPI/Card/NetBanking)'
+                  }
+                : f
+            )
+          }));
+        }
       }
+    } catch (err) {
+      setPaymentError(err?.message || 'Unable to complete payment. Please try again.');
+    } finally {
+      setActionLoading(false);
+      setPayingInvoiceId(null);
     }
-    setActionLoading(false);
+  };
+
+  const handleDownloadReceipt = (inv) => {
+    const lines = [
+      'ATHLETEED ACADEMY — OFFICIAL PAYMENT RECEIPT',
+      '==============================================',
+      `Invoice No      : ${inv.invoiceNo || inv.id}`,
+      `Package         : ${inv.title}`,
+      `Amount Paid     : ${inv.currency || 'INR'} ${Number(inv.amount || 0).toLocaleString()}`,
+      `Status          : ${inv.status}`,
+      `Payment Method  : ${inv.paymentMethod || 'Razorpay Online'}`,
+      `Transaction Ref : ${inv.gatewayRef || inv.transactionRef || 'Verified'}`,
+      `Paid Date       : ${inv.paidAt ? new Date(inv.paidAt).toLocaleString() : new Date().toLocaleDateString()}`
+    ].join('\n');
+
+    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `AthleteEd-Receipt-${inv.invoiceNo || inv.id}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleLeaveAction = async (leaveId, action) => {
@@ -848,10 +896,28 @@ export default function PortalPage() {
                         <CreditCard className="w-4 h-4 text-blue-800" />
                         <span>Tuition & Boarding Fee Statements</span>
                       </h3>
-                      <span className="text-[11px] text-slate-500 font-semibold">Installments & Receipts</span>
+                      <span className="text-[11px] text-slate-500 font-semibold">Razorpay · UPI / Cards / Receipts</span>
                     </div>
 
-                    {parentData.fees.map((inv) => (
+                    {paymentSuccess && (
+                      <div role="status" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span>Payment verified and invoice settled successfully!</span>
+                      </div>
+                    )}
+
+                    {paymentError && (
+                      <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <span>{paymentError}</span>
+                      </div>
+                    )}
+
+                    {parentData.fees.map((inv) => {
+                      const currencySymbol = (inv.currency || 'INR').toUpperCase() === 'USD' ? '$' : '₹';
+                      const isPayingThis = actionLoading && payingInvoiceId === inv.id;
+
+                      return (
                       <div key={inv.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-3">
                         <div className="flex items-center justify-between">
                           <div>
@@ -859,7 +925,7 @@ export default function PortalPage() {
                             <div className="text-[11px] text-slate-500 font-mono font-medium">Invoice: {inv.invoiceNo}</div>
                           </div>
                           <div className="text-right">
-                            <div className="text-lg font-black text-blue-950">${inv.amount.toLocaleString()}</div>
+                            <div className="text-lg font-black text-blue-950">{currencySymbol}{Number(inv.amount || 0).toLocaleString()}</div>
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${inv.status === 'Paid'
                                 ? 'bg-blue-100 text-blue-900 border border-blue-200'
                                 : 'bg-amber-100 text-amber-900 border border-amber-200'
@@ -874,36 +940,50 @@ export default function PortalPage() {
                             {inv.breakdown.map((item, i) => (
                               <div key={i} className="flex justify-between text-[11px]">
                                 <span>{item.item}</span>
-                                <span className="font-mono text-slate-900 font-semibold">${item.amount}</span>
+                                <span className="font-mono text-slate-900 font-semibold">{currencySymbol}{item.amount}</span>
                               </div>
                             ))}
                           </div>
                         )}
 
-                        {inv.status === 'Pending' && (
+                        {inv.status !== 'Paid' && (
                           <div className="pt-2 border-t border-slate-200">
                             <button
+                              type="button"
                               onClick={() => handlePayTuition(inv.id)}
                               disabled={actionLoading}
-                              className="w-full py-2.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-blue-950/20"
+                              className="w-full py-2.5 rounded-lg bg-blue-900 hover:bg-blue-950 disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-blue-950/20"
                             >
                               <CreditCard className="w-4 h-4 text-blue-200" />
-                              <span>Pay Now via Razorpay / Stripe (${inv.amount})</span>
+                              <span>
+                                {isPayingThis
+                                  ? 'Opening Razorpay Checkout...'
+                                  : `Pay Now via Razorpay (${currencySymbol}${Number(inv.amount || 0).toLocaleString()})`}
+                              </span>
                             </button>
                           </div>
                         )}
 
                         {inv.status === 'Paid' && (
-                          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-bold flex items-center justify-between">
+                          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-bold flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-blue-700" />
-                              <span>Payment verified. Official receipt issued.</span>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+                              <span>
+                                Payment verified{inv.gatewayRef ? ` (${inv.gatewayRef})` : ''}. Official receipt issued.
+                              </span>
                             </span>
-                            <button className="text-blue-900 underline font-bold">Download PDF</button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadReceipt(inv)}
+                              className="text-blue-900 underline font-bold shrink-0"
+                            >
+                              Download Receipt
+                            </button>
                           </div>
                         )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 

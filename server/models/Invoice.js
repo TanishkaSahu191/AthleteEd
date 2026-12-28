@@ -12,6 +12,7 @@ const invoiceSchema = new mongoose.Schema({
   paidDate: { type: String, default: null },
   paymentMethod: { type: String },
   transactionRef: { type: String },
+  gatewayOrderId: { type: String, default: null },
   discount: { type: String, default: 'None' }
 }, { strict: false, id: false, versionKey: false });
 
