@@ -43,4 +43,8 @@ const userSchema = new mongoose.Schema({
   approvedBy: { type: String }
 }, { strict: false, id: false, versionKey: false });
 
+userSchema.index({ googleSub: 1 }, { sparse: true });
+userSchema.index({ approvalStatus: 1, role: 1 });
+userSchema.index({ resetTokenHash: 1 }, { sparse: true });
+
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

@@ -93,10 +93,15 @@ app.get('/', (req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('API Error:', err.stack);
-  res.status(err.status || 500).json({
+  const status = err.status || 500;
+  console.error(`API Error [${req.method} ${req.originalUrl}] (${status}):`, err.stack || err.message);
+  const safeMessage =
+    status >= 500 && process.env.NODE_ENV === 'production'
+      ? 'Internal Server Error'
+      : (err.message || 'Internal Server Error');
+  res.status(status).json({
     success: false,
-    message: err.message || 'Internal Server Error'
+    message: safeMessage
   });
 });
 

@@ -1,9 +1,13 @@
 import './globals.css';
+import dynamic from 'next/dynamic';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ScrollAnimationManager from '../components/ScrollAnimationManager';
-import Sports3DCanvas from '../components/Sports3DCanvas';
 import { AuthProvider } from '../context/AuthContext';
+
+const Sports3DCanvas = dynamic(() => import('../components/Sports3DCanvas'), {
+  ssr: false
+});
 
 export const metadata = {
   title: 'AthleteEd | Complete Sports Management',

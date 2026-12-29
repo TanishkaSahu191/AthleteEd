@@ -45,6 +45,9 @@ const connectDB = async () => {
   try {
     const conn = await mongoose.connect(mongoURI, {
       serverSelectionTimeoutMS: Number(process.env.MONGODB_CONNECT_TIMEOUT_MS) || 5000,
+      maxPoolSize: 10,
+      minPoolSize: 1,
+      socketTimeoutMS: 45000,
     });
     isConnected = mongoose.connection.readyState === 1;
     console.log(`MongoDB Connected: ${conn.connection.host}/${conn.connection.name}`);

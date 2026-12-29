@@ -8,4 +8,6 @@ const auditLogSchema = new mongoose.Schema({
   category: { type: String, default: 'General' }
 }, { strict: false, id: false, versionKey: false });
 
+auditLogSchema.index({ timestamp: -1 });
+
 module.exports = mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema);

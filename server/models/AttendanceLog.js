@@ -11,4 +11,7 @@ const attendanceLogSchema = new mongoose.Schema({
   records: { type: [mongoose.Schema.Types.Mixed], default: [] }
 }, { strict: false, id: false, versionKey: false });
 
+attendanceLogSchema.index({ date: -1 });
+attendanceLogSchema.index({ team: 1 });
+
 module.exports = mongoose.models.AttendanceLog || mongoose.model('AttendanceLog', attendanceLogSchema);

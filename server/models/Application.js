@@ -33,4 +33,8 @@ const applicationSchema = new mongoose.Schema({
   submittedAt: { type: mongoose.Schema.Types.Mixed, default: () => new Date().toISOString() }
 }, { strict: false, id: false, versionKey: false });
 
+applicationSchema.index({ status: 1 });
+applicationSchema.index({ submittedAt: -1 });
+applicationSchema.index({ parentEmail: 1 });
+
 module.exports = mongoose.models.Application || mongoose.model('Application', applicationSchema);

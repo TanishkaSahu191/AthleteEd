@@ -67,15 +67,17 @@ export default function Footer() {
             <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400">
               <li className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-[#10B981]" />
-                <span>Olympus Campus Way, Florida, USA</span>
+                <span>Bengaluru Sports Campus, India</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-[#10B981]" />
-                <span>+1 (800) 555-CHAMP</span>
+                <span>+91 80000 00000</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-emerald-600 dark:text-[#10B981]" />
-                <span>admissions@athleteed.com</span>
+                <a href="mailto:admissions@athleteed.com" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                  admissions@athleteed.com
+                </a>
               </li>
             </ul>
           </div>
@@ -83,10 +85,11 @@ export default function Footer() {
 
         <div className="mt-12 pt-6 border-t border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-zinc-500 gap-4">
           <p>© 2026 AthleteEd Academy Inc. All rights reserved.</p>
-          <div className="flex space-x-6 text-slate-600 dark:text-zinc-400 font-medium">
-            <span className="hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer">Terms of Boarding</span>
-            <span className="hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer">Security Audits</span>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-slate-600 dark:text-zinc-400 font-medium">
+            <Link href="/privacy" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Terms &amp; Conditions</Link>
+            <Link href="/refund-policy" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Refund Policy</Link>
+            <Link href="/contact" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Contact</Link>
           </div>
         </div>
       </div>

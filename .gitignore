@@ -16,6 +16,7 @@ out/
 .next/
 client/.next/
 .netlify/
+server/backups/
 
 # IDE & OS
 .vscode/

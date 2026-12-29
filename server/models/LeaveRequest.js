@@ -16,4 +16,7 @@ const leaveRequestSchema = new mongoose.Schema({
   gatePassGenerated: { type: Boolean, default: false }
 }, { strict: false, id: false, versionKey: false });
 
+leaveRequestSchema.index({ studentId: 1 });
+leaveRequestSchema.index({ parentApprovalStatus: 1 });
+
 module.exports = mongoose.models.LeaveRequest || mongoose.model('LeaveRequest', leaveRequestSchema);

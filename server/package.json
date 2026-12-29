@@ -8,6 +8,7 @@
     "dev": "node --watch server.js",
     "seed": "node seed.js",
     "migrate": "node scripts/migrateJsonToMongo.js",
+    "backup": "node scripts/backupMongo.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

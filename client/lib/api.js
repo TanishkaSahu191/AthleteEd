@@ -85,13 +85,20 @@ async function fetchAPI(endpoint, options = {}) {
 
 // Applications API
 export async function submitApplication(data) {
+  if (!isDemoModeEnabled) {
+    return fetchStrictAPI('/applications', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
+
   const result = await fetchAPI('/applications', {
     method: 'POST',
     body: JSON.stringify(data)
   });
   if (result) return result;
 
-  // Local fallback simulation
+  // Local fallback simulation (development/demo only)
   return {
     success: true,
     message: 'Application registered locally (Demo Mode). Admissions dossier created!',
@@ -155,6 +162,13 @@ export async function getApplications(params = {}) {
 }
 
 export async function updateApplicationStatus(id, updateData) {
+  if (!isDemoModeEnabled) {
+    return fetchStrictAPI(`/applications/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(updateData)
+    });
+  }
+
   const result = await fetchAPI(`/applications/${id}/status`, {
     method: 'PATCH',
     body: JSON.stringify(updateData)
@@ -285,6 +299,13 @@ export async function simulateScheduleConflict(proposedSlot) {
 }
 
 export async function resolveScheduleConflict(resolutionSlot) {
+  if (!isDemoModeEnabled) {
+    return fetchStrictAPI('/timetable/resolve-conflict', {
+      method: 'POST',
+      body: JSON.stringify({ resolutionSlot })
+    });
+  }
+
   const result = await fetchAPI('/timetable/resolve-conflict', {
     method: 'POST',
     body: JSON.stringify({ resolutionSlot })

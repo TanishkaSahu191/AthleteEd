@@ -16,4 +16,8 @@ const invoiceSchema = new mongoose.Schema({
   discount: { type: String, default: 'None' }
 }, { strict: false, id: false, versionKey: false });
 
+invoiceSchema.index({ studentId: 1 });
+invoiceSchema.index({ status: 1 });
+invoiceSchema.index({ gatewayOrderId: 1 }, { sparse: true });
+
 module.exports = mongoose.models.Invoice || mongoose.model('Invoice', invoiceSchema);
