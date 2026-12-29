@@ -116,8 +116,9 @@ export async function getApplications(params = {}) {
   const query = new URLSearchParams(params).toString();
   const result = await fetchAPI(`/applications?${query}`);
   if (result && result.applications) return result.applications;
+  if (!isDemoModeEnabled) return [];
 
-  // Fallback default applications
+  // Fallback default applications (development/demo only)
   return [
     {
       id: "app_1001",
@@ -335,6 +336,7 @@ export async function resolveScheduleConflict(resolutionSlot) {
 export async function getMedicalRecords() {
   const result = await fetchAPI('/medical/records');
   if (result && result.records) return result.records;
+  if (!isDemoModeEnabled) return [];
 
   return [
     {
@@ -380,6 +382,13 @@ export async function getMedicalRecords() {
 }
 
 export async function updateAthleteClearance(studentId, clearanceData) {
+  if (!isDemoModeEnabled) {
+    return fetchStrictAPI(`/medical/clearance/${studentId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(clearanceData)
+    });
+  }
+
   const result = await fetchAPI(`/medical/clearance/${studentId}`, {
     method: 'PATCH',
     body: JSON.stringify(clearanceData)
@@ -482,6 +491,13 @@ export async function payFee(invoiceId, method) {
 }
 
 export async function approveLeave(leaveId, action, comment) {
+  if (!isDemoModeEnabled) {
+    return fetchStrictAPI(`/parent/leave-requests/${leaveId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action, comment })
+    });
+  }
+
   const result = await fetchAPI(`/parent/leave-requests/${leaveId}`, {
     method: 'PATCH',
     body: JSON.stringify({ action, comment })
@@ -498,6 +514,7 @@ export async function approveLeave(leaveId, action, comment) {
 export async function getAdminMetrics() {
   const result = await fetchAPI('/dashboard/admin-metrics');
   if (result && result.metrics) return result.metrics;
+  if (!isDemoModeEnabled) return null;
 
   return {
     totalStudents: 184,

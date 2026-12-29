@@ -802,7 +802,7 @@ const fees = [
     invoiceNo: "INV-AE-2026-088-T2",
     title: "Term 2 Tuition & Sports Coaching Package",
     amount: 6500,
-    currency: "USD",
+    currency: "INR",
     dueDate: "2026-12-01",
     breakdown: [
       { item: "Accredited Academic Tuition (Term 2)", amount: 3200 },
@@ -819,7 +819,7 @@ const fees = [
     invoiceNo: "INV-AE-2026-088-T1",
     title: "Term 1 Tuition & Boarding (Paid)",
     amount: 6500,
-    currency: "USD",
+    currency: "INR",
     dueDate: "2026-08-15",
     status: "Paid",
     paidAt: "2026-08-10T14:12:00Z",
