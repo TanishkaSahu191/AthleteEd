@@ -6,7 +6,113 @@ const Fee = require('../models/Fee');
 const Student = require('../models/Student');
 const { logAction } = require('./auditService');
 
+const COURSE_CATALOG = [
+  { id: 'tennis-academy', title: 'Tennis Academy', sport: 'Tennis · U-16', amount: 25000, currency: 'INR', term: 'Term Enrollment' },
+  { id: 'elite-football', title: 'Elite Football (Soccer)', sport: 'Football · U-16', amount: 18000, currency: 'INR', term: 'Term Enrollment' },
+  { id: 'basketball-prep', title: 'Basketball Prep', sport: 'Basketball · U-14', amount: 15000, currency: 'INR', term: 'Term Enrollment' },
+  { id: 'olympic-swimming', title: 'Olympic Swimming', sport: 'Swimming · Junior', amount: 16000, currency: 'INR', term: 'Term Enrollment' },
+  { id: 'track-field-athletics', title: 'Track & Field Athletics', sport: 'Athletics · Elite', amount: 12000, currency: 'INR', term: 'Term Enrollment' },
+  { id: 'golf-performance', title: 'Golf Performance', sport: 'Golf · Junior Tour', amount: 22000, currency: 'INR', term: 'Term Enrollment' }
+];
+
 class PaymentService {
+  getCourseCatalog() {
+    return COURSE_CATALOG;
+  }
+
+  getCourseById(courseId) {
+    return COURSE_CATALOG.find(c => c.id === courseId) || null;
+  }
+
+  async createInvoiceRecord(invoiceDoc) {
+    if (getDBStatus()) {
+      const created = await Invoice.create(invoiceDoc);
+      return created.toObject();
+    }
+    const allInvoices = StorageEngine.getInvoices();
+    allInvoices.unshift(invoiceDoc);
+    StorageEngine.saveInvoices(allInvoices);
+    return invoiceDoc;
+  }
+
+  async initiateCoursePurchase({ courseId, buyerName, buyerEmail, buyerPhone, paymentMethod, user }) {
+    const course = this.getCourseById(courseId);
+    if (!course) {
+      const err = new Error('Invalid course selected.');
+      err.status = 400;
+      throw err;
+    }
+
+    const name = (buyerName || user?.name || '').trim();
+    const email = (buyerEmail || user?.email || '').trim();
+    if (!name || !email) {
+      const err = new Error('Please enter your name and email address to proceed.');
+      err.status = 400;
+      throw err;
+    }
+
+    const invoiceId = `INV-CRS-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const today = new Date().toISOString().split('T')[0];
+
+    await this.createInvoiceRecord({
+      id: invoiceId,
+      athlete: name,
+      studentId: user?.studentId || null,
+      sport: course.title,
+      amount: course.amount,
+      currency: course.currency,
+      term: `${course.title} (${course.term})`,
+      status: 'Pending',
+      dueDate: today,
+      paidDate: null,
+      buyerEmail: email,
+      buyerPhone: (buyerPhone || '').trim(),
+      courseId: course.id,
+      discount: 'None'
+    });
+
+    const razorpay = this.getRazorpayConfig();
+    if (razorpay.configured) {
+      return this.createOrder({
+        invoiceId,
+        payerName: name,
+        payerEmail: email,
+        paymentMethod
+      });
+    }
+
+    // No Razorpay keys configured yet -> Test / Demo Checkout mode (zero PAN/KYC required)
+    const transactionRef = `TXN-CRS-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const resolvedMethod = paymentMethod || 'Test Mode (UPI / Card Demo)';
+    await this.markInvoiceSettled(invoiceId, {
+      method: resolvedMethod,
+      transactionRef
+    });
+
+    await logAction(
+      email,
+      `Completed test-mode course purchase for ${course.title} (₹${course.amount}, Ref: ${transactionRef})`,
+      'Course Enrollment'
+    );
+
+    return {
+      success: true,
+      mode: 'sandbox_verified',
+      transactionRef,
+      invoiceId,
+      invoiceNo: invoiceId,
+      courseId: course.id,
+      courseTitle: course.title,
+      amount: course.amount,
+      currency: course.currency,
+      payer: name,
+      payerEmail: email,
+      paymentMethod: resolvedMethod,
+      settledAt: new Date().toISOString(),
+      status: 'Paid',
+      receiptUrl: `/portal?receipt=${transactionRef}`
+    };
+  }
   getRazorpayConfig() {
     const keyId = process.env.RAZORPAY_KEY_ID || '';
     const keySecret = process.env.RAZORPAY_KEY_SECRET || '';

@@ -432,6 +432,34 @@ export async function getPaymentGatewayConfig() {
   return fetchAPI('/payments/config');
 }
 
+export async function buyCourseApi({ courseId, buyerName, buyerEmail, buyerPhone, paymentMethod }) {
+  const orderRes = await fetchStrictAPI('/payments/buy-course', {
+    method: 'POST',
+    body: JSON.stringify({ courseId, buyerName, buyerEmail, buyerPhone, paymentMethod })
+  });
+  const orderData = orderRes?.data;
+
+  if (!orderData) {
+    throw new Error(orderRes?.message || 'Unable to start course checkout.');
+  }
+
+  if (orderData.mode === 'sandbox_verified') {
+    return orderRes;
+  }
+
+  const rzpResponse = await openRazorpayCheckout(orderData);
+  return fetchStrictAPI('/payments/verify-course', {
+    method: 'POST',
+    body: JSON.stringify({
+      invoiceId: orderData.invoiceId,
+      razorpay_order_id: rzpResponse.razorpay_order_id,
+      razorpay_payment_id: rzpResponse.razorpay_payment_id,
+      razorpay_signature: rzpResponse.razorpay_signature,
+      paymentMethod: paymentMethod || 'Razorpay (UPI/Card/NetBanking)'
+    })
+  });
+}
+
 export async function createPaymentOrderApi(invoiceId, paymentMethod) {
   return fetchStrictAPI('/payments/create-order', {
     method: 'POST',

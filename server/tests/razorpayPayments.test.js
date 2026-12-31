@@ -320,3 +320,64 @@ test('Razorpay payment flow: production guard, dev sandbox, order creation, HMAC
     else process.env.RAZORPAY_WEBHOOK_SECRET = savedWebhookSecret;
   }
 });
+
+test('Public 6-course Buy Course catalog and test-mode enrollment checkout', async () => {
+  const savedKeyId = process.env.RAZORPAY_KEY_ID;
+  const savedKeySecret = process.env.RAZORPAY_KEY_SECRET;
+  const originalInvoices = JSON.parse(JSON.stringify(StorageEngine.getInvoices()));
+
+  delete process.env.RAZORPAY_KEY_ID;
+  delete process.env.RAZORPAY_KEY_SECRET;
+
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const { port } = server.address();
+
+  try {
+    const listRes = await makeRequest(port, { path: '/api/v1/payments/courses' });
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.data.length, 6);
+
+    const invalidCourse = await makeRequest(port, {
+      method: 'POST',
+      path: '/api/v1/payments/buy-course',
+      body: { courseId: 'unknown-course', buyerName: 'Test Buyer', buyerEmail: 'test@example.com' }
+    });
+    assert.equal(invalidCourse.status, 400);
+
+    const missingBuyer = await makeRequest(port, {
+      method: 'POST',
+      path: '/api/v1/payments/buy-course',
+      body: { courseId: 'tennis-academy' }
+    });
+    assert.equal(missingBuyer.status, 400);
+
+    // Server MUST ignore any client-tampered price and charge authoritative ₹25,000 for Tennis Academy
+    const buyRes = await makeRequest(port, {
+      method: 'POST',
+      path: '/api/v1/payments/buy-course',
+      body: {
+        courseId: 'tennis-academy',
+        amount: 1,
+        buyerName: 'Riya Patel',
+        buyerEmail: 'riya@example.com',
+        buyerPhone: '+91 98765 43210',
+        paymentMethod: 'UPI / GPay / PhonePe'
+      }
+    });
+    assert.equal(buyRes.status, 200);
+    assert.equal(buyRes.body.data.mode, 'sandbox_verified');
+    assert.equal(buyRes.body.data.amount, 25000);
+    assert.equal(buyRes.body.data.status, 'Paid');
+    assert.ok(buyRes.body.data.invoiceId.startsWith('INV-CRS-'));
+    assert.ok(buyRes.body.data.transactionRef.startsWith('TXN-CRS-'));
+  } finally {
+    server.close();
+    StorageEngine.saveInvoices(originalInvoices);
+    if (savedKeyId === undefined) delete process.env.RAZORPAY_KEY_ID;
+    else process.env.RAZORPAY_KEY_ID = savedKeyId;
+    if (savedKeySecret === undefined) delete process.env.RAZORPAY_KEY_SECRET;
+    else process.env.RAZORPAY_KEY_SECRET = savedKeySecret;
+  }
+});

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import AnimatedCounter from '../components/AnimatedCounter';
 import FaqSection from '../components/FaqSection';
+import BuyCourseModal from '../components/BuyCourseModal';
+import { COURSES, formatINRPrice } from '../data/courses';
 import {
   Trophy,
   BookOpen,
@@ -29,63 +31,21 @@ import {
 
 export default function HomePage() {
   const [activeHour, setActiveHour] = useState(0);
+  const [selectedCourse, setSelectedCourse] = useState(null);
 
-  const sports = [
-    {
-      title: 'Tennis Academy',
-      level: 'ITF Junior / UTR / ATP Pathway',
-      desc: '12 clay and hard courts, smart-court video analytics, and tour-proven coaching.',
-      icon: Activity,
-      badge: 'Championship Track',
-      stats: '48 Athletes · 14 National Titles',
-      image: '/images/tennis.jpg'
-    },
-    {
-      title: 'Elite Football (Soccer)',
-      level: 'UEFA Pro Methodology',
-      desc: 'FIFA-grade turf, GPS load monitoring, and European academy showcase tours.',
-      icon: ShieldCheck,
-      badge: 'Pro Pathway',
-      stats: '52 Athletes · 6 Pro Signings',
-      image: '/images/football.jpg'
-    },
-    {
-      title: 'Basketball Prep',
-      level: 'FIBA & NCAA Division I Prep',
-      desc: 'Regulation hardwood courts, shooting telemetry labs, and national prep showcases.',
-      icon: Zap,
-      badge: 'NCAA Division I Track',
-      stats: '36 Athletes · 100% College Placed',
-      image: '/images/basketball.jpg'
-    },
-    {
-      title: 'Olympic Swimming',
-      level: '50m Olympic Aquatic Center',
-      desc: 'Underwater stroke analysis, physiological testing, and race optimization.',
-      icon: Compass,
-      badge: 'National Qualifying',
-      stats: '28 Athletes · 3 Olympic Trials',
-      image: '/images/swimming.jpg'
-    },
-    {
-      title: 'Track & Field Athletics',
-      level: 'IAAF Certified Mondo Track',
-      desc: 'Laser sprint timing, reactive agility gates, and personalized load tracking.',
-      icon: TrendingUp,
-      badge: 'Peak Velocity',
-      stats: '24 Athletes · 8 State Records',
-      image: '/images/athletics.jpg'
-    },
-    {
-      title: 'Golf Performance',
-      level: 'TrackMan 4 Radar & PGA Faculty',
-      desc: '18-hole championship access, 3D swing kinematics, and junior tour exemptions.',
-      icon: Target,
-      badge: 'Junior Tour Track',
-      stats: '16 Athletes · AJGA Exemptions',
-      image: '/images/golf.jpg'
-    }
-  ];
+  const sportIcons = {
+    'tennis-academy': Activity,
+    'elite-football': ShieldCheck,
+    'basketball-prep': Zap,
+    'olympic-swimming': Compass,
+    'track-field-athletics': TrendingUp,
+    'golf-performance': Target
+  };
+
+  const sports = COURSES.map((c) => ({
+    ...c,
+    icon: sportIcons[c.id] || Trophy
+  }));
 
   const athleteDaySchedule = [
     {
@@ -465,17 +425,33 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="px-6 pb-6 pt-2 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 dark:text-zinc-500 font-medium">
-                    Residential Boarding
-                  </span>
-                  <Link
-                    href="/admissions"
-                    className="font-bold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 inline-flex items-center gap-1.5 transition-all"
-                  >
-                    <span>Apply Now</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  </Link>
+                <div className="px-6 pb-6 pt-2 space-y-3">
+                  <div className="flex items-center justify-between text-xs border-t border-slate-100 dark:border-white/[0.06] pt-3">
+                    <span className="text-slate-500 dark:text-zinc-500 font-medium">
+                      Residential Boarding
+                    </span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white">
+                      {formatINRPrice(s.price)}{' '}
+                      <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400">/ {s.period}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCourse(s)}
+                      className="flex-1 py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-600/20"
+                    >
+                      <span>Buy Course</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <Link
+                      href="/admissions"
+                      className="py-2.5 px-4 rounded-full border border-slate-300 dark:border-white/15 text-slate-700 dark:text-zinc-200 hover:border-emerald-500/50 text-xs font-semibold transition-all"
+                    >
+                      Apply
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -628,6 +604,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <BuyCourseModal course={selectedCourse} onClose={() => setSelectedCourse(null)} />
     </div>
   );
 }

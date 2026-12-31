@@ -26,6 +26,77 @@ router.get('/config', (req, res) => {
   });
 });
 
+// Public authoritative 6-course pricing catalog
+router.get('/courses', (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: paymentService.getCourseCatalog()
+  });
+});
+
+// Public Buy Course checkout (uses authoritative server pricing; real Razorpay when keys set, else test demo receipt)
+router.post('/buy-course', async (req, res) => {
+  try {
+    const { courseId, buyerName, buyerEmail, buyerPhone, paymentMethod } = req.body;
+    if (!courseId) {
+      return res.status(400).json({ success: false, message: 'courseId is required' });
+    }
+
+    const result = await paymentService.initiateCoursePurchase({
+      courseId,
+      buyerName,
+      buyerEmail,
+      buyerPhone,
+      paymentMethod,
+      user: req.user || null
+    });
+
+    res.status(200).json({
+      success: true,
+      message: result.mode === 'razorpay'
+        ? 'Razorpay checkout order created'
+        : 'Test Mode enrollment confirmed (no real money charged)',
+      data: result
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, message: err.message });
+  }
+});
+
+// Public Razorpay signature verification strictly for course checkout orders
+router.post('/verify-course', async (req, res) => {
+  try {
+    const {
+      invoiceId,
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      paymentMethod
+    } = req.body;
+
+    if (!invoiceId || !String(invoiceId).startsWith('INV-CRS-')) {
+      return res.status(400).json({ success: false, message: 'Valid course invoice ID is required' });
+    }
+
+    const result = await paymentService.verifyRazorpayPayment({
+      invoiceId,
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      payerEmail: 'Course Checkout Buyer',
+      paymentMethod
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Course payment verified successfully!',
+      data: result
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, message: err.message });
+  }
+});
+
 // Get invoices (Admin sees all; Parent/Student see own matching studentId)
 router.get('/invoices', verifyToken, checkRole(['admin', 'parent', 'student']), checkApproved, async (req, res) => {
   try {
